@@ -863,6 +863,11 @@
 }
 
 @media (max-width: 680px) {
+  .tv-main {
+    width: min(100% - 1rem, 1320px);
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
   .tv-page .site-header .header-inner {
     flex-wrap: wrap;
     padding-block: 0.45rem;
@@ -882,9 +887,13 @@
     grid-template-columns: 1fr;
   }
 
+  .tv-stage-card {
+    padding: 0.55rem;
+  }
+
   .tv-controls {
     position: static;
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
     border-radius: 12px;
     box-shadow: 2px 2px 0 var(--shadow-color);
   }
@@ -906,11 +915,57 @@
 
   .tv-overlay-top {
     border-radius: 12px 12px 0 0;
+    padding: 0.45rem 0.55rem;
+  }
+
+  .tv-now-chip {
+    max-width: 62%;
+    font-size: 0.72rem;
   }
 
   .tv-state-overlay {
+    width: 100%;
+    top: 0;
+    left: 0;
+    right: 0;
     bottom: auto;
     aspect-ratio: 16 / 9;
     border-radius: 12px;
+    padding: 0.85rem;
+  }
+
+  .tv-state-title {
+    font-size: 1rem;
+  }
+
+  .tv-state-sub {
+    font-size: 0.78rem;
+  }
+
+  .tv-m3u-row .tv-search-input {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .tv-ctrl-left,
+  .tv-ctrl-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tv-channel-list.is-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .tv-alert-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tv-alert-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 }

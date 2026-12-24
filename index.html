@@ -65,6 +65,9 @@
             <ul class="nav-list">
               <li><a href="#work">Work</a></li>
               <li><a href="#playground">Play</a></li>
+              <li><a href="music.html">Music</a></li>
+              <li><a href="tv.html">TV</a></li>
+              <li><a href="acca.html">ACCA Lab</a></li>
               <li><a href="#about">About</a></li>
               <li><a href="#contact">Say Hi</a></li>
             </ul>
@@ -164,8 +167,13 @@
                 Explore Work
                 <span aria-hidden="true">→</span>
               </a>
-              <a class="btn btn-secondary" href="#playground">
-                Try Fun Corner
+              <a class="btn btn-secondary" href="acca.html">
+                ACCA Lab
+                <span aria-hidden="true">⚖</span>
+              </a>
+              <a class="btn btn-secondary" href="music.html">
+                Music Player
+                <span aria-hidden="true">♪</span>
               </a>
             </div>
 
@@ -301,51 +309,55 @@
               </div>
             </article>
 
-            <article class="card project-card" data-category="web tools">
+            <article class="card project-card" data-category="fun tools web">
               <div class="project-thumb thumb-mint" aria-hidden="true">
                 <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
-                  <circle cx="92" cy="60" r="32" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" />
-                  <path d="M92 40v20l14 10" fill="none" stroke="#18181B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                  <rect x="138" y="34" width="58" height="14" rx="7" fill="#18181B" />
-                  <rect x="138" y="56" width="42" height="12" rx="6" fill="#FFC93C" stroke="#18181B" stroke-width="2" />
-                  <rect x="138" y="76" width="50" height="10" rx="5" fill="#FFFFFF" stroke="#18181B" stroke-width="2" />
+                  <line x1="60" y1="62" x2="180" y2="54" stroke="#18181B" stroke-width="5" stroke-linecap="round" />
+                  <polygon points="120,62 106,96 134,96" fill="#18181B" />
+                  <rect x="52" y="34" width="46" height="24" rx="6" fill="#FFC93C" stroke="#18181B" stroke-width="2.5" />
+                  <rect x="142" y="26" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" />
+                  <text x="75" y="51" text-anchor="middle" font-size="11" font-weight="800" fill="#18181B">Dr</text>
+                  <text x="165" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#18181B">Cr</text>
                 </svg>
               </div>
               <div class="project-body">
                 <div class="tag-row">
-                  <span class="tag">Tools</span>
-                  <span class="tag">Web</span>
+                  <span class="tag">ACCA</span>
+                  <span class="tag">Fun</span>
                 </div>
-                <h3 class="project-title">Zero-Bloat Portfolio Shell</h3>
+                <h3 class="project-title">ACCA Fun Lab</h3>
                 <p class="project-desc">
-                  Pure HTML, CSS, and minimal JS designed to stay tiny, load in a blink, and respect reduced motion and high-contrast modes everywhere.
+                  Spot the Audit Red Flag, Balance the Sheet seesaw puzzle, and a Windows/macOS Excel shortcut speed trainer.
                 </p>
                 <div class="project-links">
-                  <a href="https://github.com/sarangrahan/sarangrahan.github.io" class="text-link" target="_blank" rel="noopener noreferrer">
-                    View source ↗
-                  </a>
+                  <a href="acca.html" class="text-link">Open ACCA Lab ⚖</a>
                 </div>
               </div>
             </article>
 
-            <article class="card project-card" data-category="fun tools">
+            <article class="card project-card" data-category="fun web">
               <div class="project-thumb thumb-retro" aria-hidden="true">
                 <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
-                  <path d="M120 18l16 32 36 5-26 25 6 35-32-17-32 17 6-35-26-25 36-5z" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" stroke-linejoin="round" />
-                  <circle cx="120" cy="66" r="10" fill="#FF5A36" stroke="#18181B" stroke-width="2.5" />
+                  <rect x="44" y="20" width="152" height="80" rx="14" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" />
+                  <circle cx="88" cy="60" r="24" fill="#18181B" />
+                  <circle cx="88" cy="60" r="8" fill="#FFC93C" stroke="#18181B" stroke-width="2" />
+                  <rect x="124" y="38" width="54" height="10" rx="5" fill="#18181B" />
+                  <rect x="124" y="55" width="40" height="8" rx="4" fill="#FF5A36" />
+                  <path d="M126 78l10-6v12z" fill="#18181B" />
+                  <rect x="142" y="75" width="36" height="6" rx="3" fill="#2EE5A8" stroke="#18181B" stroke-width="1.5" />
                 </svg>
               </div>
               <div class="project-body">
                 <div class="tag-row">
-                  <span class="tag">Fun</span>
-                  <span class="tag">Tools</span>
+                  <span class="tag">Music</span>
+                  <span class="tag">Web</span>
                 </div>
-                <h3 class="project-title">Weekend Idea Spinner</h3>
+                <h3 class="project-title">sarangrahan Radio</h3>
                 <p class="project-desc">
-                  Stuck on what to build next? Spin up whimsical, low-complexity project prompts tailored for quick weekend hacking.
+                  Hayasaka-inspired music player powered by the open-source JioSaavn API &amp; LRCLIB synced lyrics — with local playlists, favorites &amp; autoplay queue.
                 </p>
                 <div class="project-links">
-                  <a href="#idea-generator" class="text-link">Spin an idea →</a>
+                  <a href="music.html" class="text-link">Launch player ♪</a>
                 </div>
               </div>
             </article>
@@ -433,94 +445,6 @@
           </div>
 
 
-          <!-- Extra Mini-Games & Synth Row -->
-          <div class="play-grid-3">
-            <!-- Tic-Tac-Toe vs Bot -->
-            <div class="card play-card" id="ttt-game">
-              <div class="play-head">
-                <h3 class="card-title">Tic-Tac-Toe vs Bot</h3>
-                <p class="card-sub">You play X. Can you beat Smart mode?</p>
-              </div>
-
-              <div class="mini-stats" aria-label="Tic-Tac-Toe scores">
-                <span class="stat-pill">You <strong id="ttt-wins">0</strong></span>
-                <span class="stat-pill">Draw <strong id="ttt-draws">0</strong></span>
-                <span class="stat-pill">Bot <strong id="ttt-losses">0</strong></span>
-              </div>
-
-              <div class="brush-bar" role="group" aria-label="Bot difficulty">
-                <button type="button" class="brush-btn ttt-mode-btn" data-ttt-mode="chill" aria-pressed="true">Chill bot</button>
-                <button type="button" class="brush-btn ttt-mode-btn" data-ttt-mode="smart" aria-pressed="false">Smart bot</button>
-              </div>
-
-              <div class="ttt-grid" id="ttt-grid" role="group" aria-label="Tic-Tac-Toe 3 by 3 board"></div>
-
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-primary" id="ttt-reset">New game</button>
-              </div>
-              <p class="live-msg" id="ttt-status" aria-live="polite">Your turn (X).</p>
-            </div>
-
-            <!-- 15s Sparkle Catch -->
-            <div class="card play-card" id="sparkle-game">
-              <div class="play-head">
-                <h3 class="card-title">15s Sparkle Catch</h3>
-                <p class="card-sub">Tap or hit Enter/Space on the glowing star!</p>
-              </div>
-
-              <div class="mini-stats" aria-label="Sparkle Catch stats">
-                <span class="stat-pill">Score <strong id="sp-score">0</strong></span>
-                <span class="stat-pill">Best <strong id="sp-best">0</strong></span>
-                <span class="stat-pill">Time <strong id="sp-time">15s</strong></span>
-              </div>
-
-              <div class="sparkle-grid" id="sparkle-grid" role="group" aria-label="Sparkle Catch 3 by 3 grid"></div>
-
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-primary" id="sp-start">Start 15s</button>
-                <button type="button" class="btn btn-small btn-secondary" id="sp-stop" disabled>Stop</button>
-              </div>
-              <p class="live-msg" id="sp-msg" aria-live="polite">Ready when you are!</p>
-            </div>
-
-            <!-- Pocket Synth Pad -->
-            <div class="card play-card" id="synth-pad">
-              <div class="play-head">
-                <h3 class="card-title">Pocket Chiptune Pad</h3>
-                <p class="card-sub">Synthesized live — zero audio files downloaded.</p>
-              </div>
-
-              <div class="synth-grid" role="group" aria-label="Chiptune sound pads">
-                <button type="button" class="synth-pad pad-citrus" data-note="261.63" data-wave="triangle" data-label="Boop">
-                  <span class="pad-key" aria-hidden="true">♪</span>
-                  <span>Boop</span>
-                </button>
-                <button type="button" class="synth-pad pad-retro" data-note="329.63" data-wave="sine" data-label="Chime">
-                  <span class="pad-key" aria-hidden="true">♫</span>
-                  <span>Chime</span>
-                </button>
-                <button type="button" class="synth-pad pad-mint" data-note="392.00" data-wave="square" data-label="Blip">
-                  <span class="pad-key" aria-hidden="true">♬</span>
-                  <span>Blip</span>
-                </button>
-                <button type="button" class="synth-pad pad-berry" data-note="523.25" data-wave="triangle" data-label="Ding">
-                  <span class="pad-key" aria-hidden="true">★</span>
-                  <span>Ding</span>
-                </button>
-              </div>
-
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-primary" id="synth-tune">
-                  Play mini-tune
-                  <span aria-hidden="true">▶</span>
-                </button>
-                <button type="button" class="btn btn-small btn-secondary" id="synth-mute" aria-pressed="false">
-                  Sound: On
-                </button>
-              </div>
-              <p class="live-msg" id="synth-msg" aria-live="polite">Tap any pad to play a note.</p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -781,94 +705,6 @@
           </div>
 
 
-          <!-- Extra Mini-Games & Synth Row -->
-          <div class="play-grid-3">
-            <!-- Tic-Tac-Toe vs Bot -->
-            <div class="card play-card" id="ttt-game">
-              <div class="play-head">
-                <h3 class="card-title">Tic-Tac-Toe vs Bot</h3>
-                <p class="card-sub">You play X. Can you beat Smart mode?</p>
-              </div>
-
-              <div class="mini-stats" aria-label="Tic-Tac-Toe scores">
-                <span class="stat-pill">You <strong id="ttt-wins">0</strong></span>
-                <span class="stat-pill">Draw <strong id="ttt-draws">0</strong></span>
-                <span class="stat-pill">Bot <strong id="ttt-losses">0</strong></span>
-              </div>
-
-              <div class="brush-bar" role="group" aria-label="Bot difficulty">
-                <button type="button" class="brush-btn ttt-mode-btn" data-ttt-mode="chill" aria-pressed="true">Chill bot</button>
-                <button type="button" class="brush-btn ttt-mode-btn" data-ttt-mode="smart" aria-pressed="false">Smart bot</button>
-              </div>
-
-              <div class="ttt-grid" id="ttt-grid" role="group" aria-label="Tic-Tac-Toe 3 by 3 board"></div>
-
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-primary" id="ttt-reset">New game</button>
-              </div>
-              <p class="live-msg" id="ttt-status" aria-live="polite">Your turn (X).</p>
-            </div>
-
-            <!-- 15s Sparkle Catch -->
-            <div class="card play-card" id="sparkle-game">
-              <div class="play-head">
-                <h3 class="card-title">15s Sparkle Catch</h3>
-                <p class="card-sub">Tap or hit Enter/Space on the glowing star!</p>
-              </div>
-
-              <div class="mini-stats" aria-label="Sparkle Catch stats">
-                <span class="stat-pill">Score <strong id="sp-score">0</strong></span>
-                <span class="stat-pill">Best <strong id="sp-best">0</strong></span>
-                <span class="stat-pill">Time <strong id="sp-time">15s</strong></span>
-              </div>
-
-              <div class="sparkle-grid" id="sparkle-grid" role="group" aria-label="Sparkle Catch 3 by 3 grid"></div>
-
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-primary" id="sp-start">Start 15s</button>
-                <button type="button" class="btn btn-small btn-secondary" id="sp-stop" disabled>Stop</button>
-              </div>
-              <p class="live-msg" id="sp-msg" aria-live="polite">Ready when you are!</p>
-            </div>
-
-            <!-- Pocket Synth Pad -->
-            <div class="card play-card" id="synth-pad">
-              <div class="play-head">
-                <h3 class="card-title">Pocket Chiptune Pad</h3>
-                <p class="card-sub">Synthesized live — zero audio files downloaded.</p>
-              </div>
-
-              <div class="synth-grid" role="group" aria-label="Chiptune sound pads">
-                <button type="button" class="synth-pad pad-citrus" data-note="261.63" data-wave="triangle" data-label="Boop">
-                  <span class="pad-key" aria-hidden="true">♪</span>
-                  <span>Boop</span>
-                </button>
-                <button type="button" class="synth-pad pad-retro" data-note="329.63" data-wave="sine" data-label="Chime">
-                  <span class="pad-key" aria-hidden="true">♫</span>
-                  <span>Chime</span>
-                </button>
-                <button type="button" class="synth-pad pad-mint" data-note="392.00" data-wave="square" data-label="Blip">
-                  <span class="pad-key" aria-hidden="true">♬</span>
-                  <span>Blip</span>
-                </button>
-                <button type="button" class="synth-pad pad-berry" data-note="523.25" data-wave="triangle" data-label="Ding">
-                  <span class="pad-key" aria-hidden="true">★</span>
-                  <span>Ding</span>
-                </button>
-              </div>
-
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-primary" id="synth-tune">
-                  Play mini-tune
-                  <span aria-hidden="true">▶</span>
-                </button>
-                <button type="button" class="btn btn-small btn-secondary" id="synth-mute" aria-pressed="false">
-                  Sound: On
-                </button>
-              </div>
-              <p class="live-msg" id="synth-msg" aria-live="polite">Tap any pad to play a note.</p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -906,94 +742,6 @@
           </div>
 
 
-          <!-- Extra Mini-Games & Synth Row -->
-          <div class="play-grid-3">
-            <!-- Tic-Tac-Toe vs Bot -->
-            <div class="card play-card" id="ttt-game">
-              <div class="play-head">
-                <h3 class="card-title">Tic-Tac-Toe vs Bot</h3>
-                <p class="card-sub">You play X. Can you beat Smart mode?</p>
-              </div>
-
-              <div class="mini-stats" aria-label="Tic-Tac-Toe scores">
-                <span class="stat-pill">You <strong id="ttt-wins">0</strong></span>
-                <span class="stat-pill">Draw <strong id="ttt-draws">0</strong></span>
-                <span class="stat-pill">Bot <strong id="ttt-losses">0</strong></span>
-              </div>
-
-              <div class="brush-bar" role="group" aria-label="Bot difficulty">
-                <button type="button" class="brush-btn ttt-mode-btn" data-ttt-mode="chill" aria-pressed="true">Chill bot</button>
-                <button type="button" class="brush-btn ttt-mode-btn" data-ttt-mode="smart" aria-pressed="false">Smart bot</button>
-              </div>
-
-              <div class="ttt-grid" id="ttt-grid" role="group" aria-label="Tic-Tac-Toe 3 by 3 board"></div>
-
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-primary" id="ttt-reset">New game</button>
-              </div>
-              <p class="live-msg" id="ttt-status" aria-live="polite">Your turn (X).</p>
-            </div>
-
-            <!-- 15s Sparkle Catch -->
-            <div class="card play-card" id="sparkle-game">
-              <div class="play-head">
-                <h3 class="card-title">15s Sparkle Catch</h3>
-                <p class="card-sub">Tap or hit Enter/Space on the glowing star!</p>
-              </div>
-
-              <div class="mini-stats" aria-label="Sparkle Catch stats">
-                <span class="stat-pill">Score <strong id="sp-score">0</strong></span>
-                <span class="stat-pill">Best <strong id="sp-best">0</strong></span>
-                <span class="stat-pill">Time <strong id="sp-time">15s</strong></span>
-              </div>
-
-              <div class="sparkle-grid" id="sparkle-grid" role="group" aria-label="Sparkle Catch 3 by 3 grid"></div>
-
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-primary" id="sp-start">Start 15s</button>
-                <button type="button" class="btn btn-small btn-secondary" id="sp-stop" disabled>Stop</button>
-              </div>
-              <p class="live-msg" id="sp-msg" aria-live="polite">Ready when you are!</p>
-            </div>
-
-            <!-- Pocket Synth Pad -->
-            <div class="card play-card" id="synth-pad">
-              <div class="play-head">
-                <h3 class="card-title">Pocket Chiptune Pad</h3>
-                <p class="card-sub">Synthesized live — zero audio files downloaded.</p>
-              </div>
-
-              <div class="synth-grid" role="group" aria-label="Chiptune sound pads">
-                <button type="button" class="synth-pad pad-citrus" data-note="261.63" data-wave="triangle" data-label="Boop">
-                  <span class="pad-key" aria-hidden="true">♪</span>
-                  <span>Boop</span>
-                </button>
-                <button type="button" class="synth-pad pad-retro" data-note="329.63" data-wave="sine" data-label="Chime">
-                  <span class="pad-key" aria-hidden="true">♫</span>
-                  <span>Chime</span>
-                </button>
-                <button type="button" class="synth-pad pad-mint" data-note="392.00" data-wave="square" data-label="Blip">
-                  <span class="pad-key" aria-hidden="true">♬</span>
-                  <span>Blip</span>
-                </button>
-                <button type="button" class="synth-pad pad-berry" data-note="523.25" data-wave="triangle" data-label="Ding">
-                  <span class="pad-key" aria-hidden="true">★</span>
-                  <span>Ding</span>
-                </button>
-              </div>
-
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-primary" id="synth-tune">
-                  Play mini-tune
-                  <span aria-hidden="true">▶</span>
-                </button>
-                <button type="button" class="btn btn-small btn-secondary" id="synth-mute" aria-pressed="false">
-                  Sound: On
-                </button>
-              </div>
-              <p class="live-msg" id="synth-msg" aria-live="polite">Tap any pad to play a note.</p>
-            </div>
-          </div>
         </div>
       </section>
     </main>
@@ -1009,5 +757,6 @@
 
     <div class="party-layer" id="party-layer" aria-hidden="true"></div>
     <script src="script.js" defer></script>
+    <script src="palette.js" defer></script>
   </body>
 </html>

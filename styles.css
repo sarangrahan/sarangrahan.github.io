@@ -317,6 +317,7 @@ section[id],
   border: var(--border-w) solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
+  text-decoration: none;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
@@ -1352,6 +1353,118 @@ section[id],
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Command Palette (Ctrl/Cmd + K) */
+.cmdk-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.25rem 0.65rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--border-w) solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: transform 0.12s ease;
+}
+
+.cmdk-trigger:hover {
+  transform: translate(-1px, -1px);
+}
+
+.cmdk-trigger kbd {
+  font-size: 0.72rem;
+  padding: 0.08em 0.35em;
+  box-shadow: none;
+}
+
+.cmdk-dialog {
+  width: min(100% - 1.5rem, 520px);
+  padding: 0.9rem;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.cmdk-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.48);
+}
+
+.cmdk-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.55rem 0.95rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-soft);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.cmdk-list {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  max-height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cmdk-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.cmdk-item[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--border);
+  box-shadow: 2px 2px 0 var(--shadow-color);
+}
+
+.cmdk-item-hint {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.cmdk-empty {
+  padding: 0.9rem;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.cmdk-footer {
+  margin: 0.65rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1.5px dashed var(--bg-pattern);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .cmdk-trigger-text {
+    display: none;
   }
 }
 

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="citrus">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Lightweight, playful music player for sarangrahan — search songs, build local playlists, save favorites, and read synced lyrics."
+    />
+    <meta name="theme-color" content="#FFF8EE" />
+    <title>Music Player — sarangrahan</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem("sr-theme");
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute(
+            "data-theme",
+            savedTheme || (prefersDark ? "dark" : "light")
+          );
+          var savedAccent = localStorage.getItem("sr-accent");
+          if (savedAccent) {
+            document.documentElement.setAttribute("data-accent", savedAccent);
+          }
+        } catch (e) {
+          /* Storage unavailable; keep defaults. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="music.css" />
+  </head>
+  <body class="music-page">
+    <a class="skip-link" href="#music-main">Skip to music player</a>
+
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <div class="music-brand-group">
+          <a class="brand" href="index.html" aria-label="Back to sarangrahan portfolio">
+            <span class="brand-badge" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="22" height="22" focusable="false">
+                <circle cx="11" cy="13" r="2.2" fill="currentColor" />
+                <circle cx="21" cy="13" r="2.2" fill="currentColor" />
+                <path
+                  d="M9.5 19.5c2 3.5 11 3.5 13 0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span class="brand-name">sarangrahan</span>
+          </a>
+          <span class="music-chip" aria-label="Music Player app">
+            <span aria-hidden="true">♪</span> Radio
+          </span>
+        </div>
+
+        <form class="header-search" id="search-form" role="search" aria-label="Search songs">
+          <label class="sr-only" for="search-input">Search songs, artists, or albums</label>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="Search songs or artists… ( / )"
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+          <button type="submit" class="btn btn-small btn-primary search-submit">
+            Find
+          </button>
+        </form>
+
+        <div class="header-actions">
+          <a class="icon-btn nav-mini-link" href="tv.html" title="Open Live TV" aria-label="Open Live TV">📺</a>
+          <button
+            class="icon-btn"
+            id="settings-toggle"
+            type="button"
+            aria-label="Open API settings"
+            aria-expanded="false"
+            aria-controls="settings-panel"
+            title="API settings"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51H21a2 2 0 1 1 0 4h-.09c-.66 0-1.26.39-1.51 1Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+
+          <button
+            class="icon-btn theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Switch to dark theme"
+            aria-pressed="false"
+            title="Toggle light/dark theme (shortcut: T)"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2" />
+              <path
+                d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+              <path
+                d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="music-main" class="container music-main">
+      <!-- Collapsible API & Theme Settings -->
+      <section class="card settings-panel" id="settings-panel" hidden aria-labelledby="settings-title">
+        <div class="settings-head">
+          <h2 id="settings-title" class="card-title">Player &amp; API Settings</h2>
+          <button type="button" class="btn btn-small btn-secondary" id="settings-close">Close</button>
+        </div>
+        <p class="card-sub">
+          Inspired by <strong>Hayasaka</strong>: uses an open-source JioSaavn API wrapper
+          (<code>saavn.sumit.co</code> with fallback to <code>saavn.dev</code>) and
+          <strong>LRCLIB</strong> for synced lyrics. You can plug in your own self-hosted URL below.
+        </p>
+
+        <form class="settings-form" id="api-form">
+          <label for="api-url-input" class="settings-label">Custom Saavn API Base URL (optional)</label>
+          <div class="settings-row">
+            <input
+              type="url"
+              id="api-url-input"
+              class="search-input"
+              placeholder="https://saavn.sumit.co"
+            />
+            <button type="submit" class="btn btn-small btn-primary">Save</button>
+            <button type="button" class="btn btn-small btn-secondary" id="api-reset">Reset</button>
+          </div>
+          <p class="live-msg" id="api-msg" aria-live="polite"></p>
+        </form>
+
+        <div class="settings-extras">
+          <div class="palette-bar" role="group" aria-label="Choose accent palette">
+            <span class="palette-label">Vibe:</span>
+            <button type="button" class="swatch-btn" data-accent-pick="citrus" aria-pressed="true">
+              <span class="swatch-dot" style="--dot: #ff5a36" aria-hidden="true"></span>Citrus
+            </button>
+            <button type="button" class="swatch-btn" data-accent-pick="mint" aria-pressed="false">
+              <span class="swatch-dot" style="--dot: #2ee5a8" aria-hidden="true"></span>Mint
+            </button>
+            <button type="button" class="swatch-btn" data-accent-pick="berry" aria-pressed="false">
+              <span class="swatch-dot" style="--dot: #b794f4" aria-hidden="true"></span>Berry
+            </button>
+            <button type="button" class="swatch-btn" data-accent-pick="retro" aria-pressed="false">
+              <span class="swatch-dot" style="--dot: #ffc93c" aria-hidden="true"></span>Retro
+            </button>
+          </div>
+
+          <label class="toggle-check">
+            <input type="checkbox" id="autoplay-toggle" checked />
+            <span>Auto-queue similar tracks when queue runs low</span>
+          </label>
+        </div>
+
+        <div class="settings-extras sleep-row">
+          <span class="hint-text">Backup or move your saved playlists &amp; favorites:</span>
+          <div class="play-actions">
+            <button type="button" class="btn btn-small btn-secondary" id="export-pl-btn">Export Playlists</button>
+            <button type="button" class="btn btn-small btn-secondary" id="import-pl-btn">Import JSON</button>
+            <input type="file" id="import-pl-file" accept="application/json,.json" hidden />
+          </div>
+        </div>
+
+        <p class="hint-text">
+          Keyboard shortcuts: <kbd>Space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> seek 5s ·
+          <kbd>N</kbd> next · <kbd>P</kbd> prev · <kbd>M</kbd> mute · <kbd>/</kbd> search · <kbd>T</kbd> theme.
+        </p>
+      </section>
+
+      <!-- Workspace Layout -->
+      <div class="music-layout">
+        <!-- Left/Main Library & Results Card -->
+        <section class="card music-library" aria-label="Music browser">
+          <div class="music-tabs" role="tablist" aria-label="Music views">
+            <button type="button" role="tab" class="filter-btn tab-btn" data-tab="discover" aria-selected="true">
+              Discover
+            </button>
+            <button type="button" role="tab" class="filter-btn tab-btn" data-tab="search" aria-selected="false">
+              Results
+            </button>
+            <button type="button" role="tab" class="filter-btn tab-btn" data-tab="favorites" aria-selected="false">
+              Favorites <span class="tab-count" id="fav-count">0</span>
+            </button>
+            <button type="button" role="tab" class="filter-btn tab-btn" data-tab="recent" aria-selected="false">
+              Recent <span class="tab-count" id="recent-count">0</span>
+            </button>
+            <button type="button" role="tab" class="filter-btn tab-btn" data-tab="playlists" aria-selected="false">
+              Playlists <span class="tab-count" id="pl-count">0</span>
+            </button>
+          </div>
+
+          <!-- Discover language & mood bar -->
+          <div id="discover-bar" class="discover-bar">
+            <div class="discover-section">
+              <div class="discover-label-row">
+                <span class="palette-label">Languages:</span>
+                <span class="hint-text" id="lang-summary">Pick one or more languages</span>
+              </div>
+              <div class="lang-chips" id="lang-chips" role="group" aria-label="Filter Discover by language">
+                <button type="button" class="lang-btn" data-lang="english" aria-pressed="true">English</button>
+                <button type="button" class="lang-btn" data-lang="hindi" aria-pressed="false">Hindi</button>
+                <button type="button" class="lang-btn" data-lang="malayalam" aria-pressed="false">Malayalam</button>
+                <button type="button" class="lang-btn" data-lang="tamil" aria-pressed="false">Tamil</button>
+                <button type="button" class="lang-btn" data-lang="telugu" aria-pressed="false">Telugu</button>
+                <button type="button" class="lang-btn" data-lang="punjabi" aria-pressed="false">Punjabi</button>
+                <button type="button" class="lang-btn" data-lang="kannada" aria-pressed="false">Kannada</button>
+                <button type="button" class="lang-btn" data-lang="bengali" aria-pressed="false">Bengali</button>
+                <button type="button" class="lang-btn" data-lang="marathi" aria-pressed="false">Marathi</button>
+                <button type="button" class="lang-btn" data-lang="gujarati" aria-pressed="false">Gujarati</button>
+              </div>
+            </div>
+
+            <div class="discover-section">
+              <span class="palette-label">Moods &amp; topics:</span>
+              <div class="mood-chips" id="mood-chips" role="group" aria-label="Browse by mood or custom topic">
+                <button type="button" class="chip-btn" data-query="__trending__" data-label="Trending Now" aria-pressed="true">Trending Now</button>
+                <button type="button" class="chip-btn" data-query="lofi chill" data-label="Lo-Fi Chill" aria-pressed="false">Lo-Fi Chill</button>
+                <button type="button" class="chip-btn" data-query="top hits" data-label="Top Hits" aria-pressed="false">Top Hits</button>
+                <button type="button" class="chip-btn" data-query="romantic" data-label="Romantic" aria-pressed="false">Romantic</button>
+                <button type="button" class="chip-btn" data-query="party dance" data-label="Party" aria-pressed="false">Party</button>
+                <button type="button" class="chip-btn" data-query="anime ost" data-label="Anime" aria-pressed="false">Anime</button>
+                <button type="button" class="chip-btn" data-query="synthwave retro" data-label="Synthwave" aria-pressed="false">Synthwave</button>
+                <button type="button" class="chip-btn" data-query="instrumental focus" data-label="Focus" aria-pressed="false">Focus</button>
+              </div>
+            </div>
+
+            <form class="playlist-create discover-add-form" id="custom-discover-form">
+              <label class="sr-only" for="custom-discover-input">Add a custom Discover topic</label>
+              <input
+                type="text"
+                id="custom-discover-input"
+                class="search-input"
+                placeholder="Add custom Discover topic (e.g. A.R. Rahman, K-Pop, 90s)…"
+                maxlength="40"
+              />
+              <button type="submit" class="btn btn-small btn-primary">+ Add</button>
+            </form>
+          </div>
+
+          <!-- Playlists bar -->
+          <div id="playlists-bar" class="playlists-bar" hidden>
+            <form class="playlist-create" id="playlist-form">
+              <label class="sr-only" for="playlist-name-input">New playlist name</label>
+              <input
+                type="text"
+                id="playlist-name-input"
+                class="search-input"
+                placeholder="New playlist name…"
+                maxlength="40"
+              />
+              <button type="submit" class="btn btn-small btn-primary">Create</button>
+            </form>
+            <div class="playlist-pills" id="playlist-pills"></div>
+          </div>
+
+          <div class="list-header">
+            <h1 class="list-title" id="list-title">Trending Now</h1>
+            <div class="list-header-actions">
+              <div class="view-toggle" role="group" aria-label="Track view layout">
+                <button type="button" class="view-btn" data-view="grid" aria-pressed="true" title="Card grid view" aria-label="Card grid view">⊞</button>
+                <button type="button" class="view-btn" data-view="list" aria-pressed="false" title="Compact list view" aria-label="Compact list view">≡</button>
+              </div>
+              <button type="button" class="btn btn-small btn-secondary" id="play-all-btn" hidden>
+                Play all
+                <span aria-hidden="true">▶</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="live-msg status-line" id="list-status" aria-live="polite">
+            Loading tracks…
+          </p>
+
+          <ul class="track-list" id="track-list" aria-label="Tracks"></ul>
+        </section>
+
+        <!-- Right Side Panel: Synced Lyrics & Queue -->
+        <aside class="card side-panel" aria-label="Lyrics and queue">
+          <div class="side-tabs" role="tablist" aria-label="Side panel">
+            <button type="button" role="tab" class="filter-btn side-tab-btn" data-side="lyrics" aria-selected="true">
+              Lyrics
+            </button>
+            <button type="button" role="tab" class="filter-btn side-tab-btn" data-side="queue" aria-selected="false">
+              Up Next <span class="tab-count" id="queue-count">0</span>
+            </button>
+          </div>
+
+          <div id="lyrics-pane" class="side-pane">
+            <p class="live-msg" id="lyrics-status" aria-live="polite">
+              Pick a track to load synced lyrics from LRCLIB.
+            </p>
+            <div class="lyrics-body" id="lyrics-body"></div>
+          </div>
+
+          <div id="queue-pane" class="side-pane" hidden>
+            <div class="queue-actions">
+              <span class="hint-text" id="queue-hint">Your playback queue</span>
+              <button type="button" class="btn btn-small btn-secondary" id="clear-queue-btn">Clear</button>
+            </div>
+            <ul class="queue-list" id="queue-list" aria-label="Up next queue"></ul>
+          </div>
+        </aside>
+      </div>
+
+      <p class="music-disclaimer">
+        <strong>Disclaimer:</strong> Music, audio, and videos are not hosted by us — this site only collects and plays publicly available external sources.
+      </p>
+    </main>
+
+    <!-- Add-to-Playlist Popover Dialog -->
+    <dialog class="card pl-dialog" id="playlist-dialog" aria-labelledby="pl-dialog-title">
+      <div class="settings-head">
+        <h2 id="pl-dialog-title" class="card-title">Add to Playlist</h2>
+        <button type="button" class="btn btn-small btn-secondary" id="pl-dialog-close">Close</button>
+      </div>
+      <p class="card-sub" id="pl-dialog-song"></p>
+      <div id="pl-dialog-list" class="pl-dialog-list"></div>
+      <form class="playlist-create" id="pl-dialog-new-form">
+        <label class="sr-only" for="pl-dialog-new-input">Create new playlist</label>
+        <input
+          type="text"
+          id="pl-dialog-new-input"
+          class="search-input"
+          placeholder="Or create a new playlist…"
+          maxlength="40"
+        />
+        <button type="submit" class="btn btn-small btn-primary">Add</button>
+      </form>
+    </dialog>
+
+    <!-- Sticky Bottom Player Bar -->
+    <footer class="player-bar" aria-label="Audio playback controls">
+      <div class="container player-inner">
+        <!-- Now Playing info -->
+        <div class="now-playing">
+          <div class="np-art-wrap" id="np-art-wrap">
+            <img id="np-art" class="np-art" alt="" hidden />
+            <div id="np-art-fallback" class="np-art-fallback" aria-hidden="true">♪</div>
+          </div>
+          <div class="np-meta">
+            <p class="np-title" id="np-title">Nothing playing yet</p>
+            <p class="np-artist" id="np-artist">Pick a track to start vibing</p>
+          </div>
+          <div class="np-actions">
+            <button
+              type="button"
+              class="mini-icon-btn"
+              id="np-fav-btn"
+              aria-label="Favorite current track"
+              aria-pressed="false"
+              disabled
+            >
+              ♡
+            </button>
+            <button
+              type="button"
+              class="mini-icon-btn"
+              id="np-pl-btn"
+              aria-label="Add current track to playlist"
+              disabled
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <!-- Transport + Progress -->
+        <div class="player-center">
+          <div class="transport-row">
+            <button
+              type="button"
+              class="mini-icon-btn"
+              id="shuffle-btn"
+              aria-label="Toggle shuffle"
+              aria-pressed="false"
+              title="Shuffle"
+            >
+              ⇄
+            </button>
+            <button
+              type="button"
+              class="mini-icon-btn"
+              id="prev-btn"
+              aria-label="Previous track"
+              title="Previous (P)"
+            >
+              ⏮
+            </button>
+            <button
+              type="button"
+              class="play-btn"
+              id="play-btn"
+              aria-label="Play"
+              title="Play/Pause (Space)"
+            >
+              ▶
+            </button>
+            <button
+              type="button"
+              class="mini-icon-btn"
+              id="next-btn"
+              aria-label="Next track"
+              title="Next (N)"
+            >
+              ⏭
+            </button>
+            <button
+              type="button"
+              class="mini-icon-btn"
+              id="repeat-btn"
+              aria-label="Repeat mode: off"
+              title="Repeat"
+            >
+              ↻
+            </button>
+          </div>
+
+          <div class="progress-row">
+            <span class="time-label" id="time-current">0:00</span>
+            <label class="sr-only" for="seek-slider">Seek playback position</label>
+            <input
+              type="range"
+              id="seek-slider"
+              class="range-slider"
+              min="0"
+              max="100"
+              value="0"
+              step="0.5"
+              aria-label="Seek slider"
+            />
+            <span class="time-label" id="time-total">0:00</span>
+          </div>
+        </div>
+
+        <!-- Sleep Timer + Quality + Volume -->
+        <div class="player-right">
+          <div class="player-sleep">
+            <label class="sr-only" for="sleep-select">Sleep timer</label>
+            <select id="sleep-select" class="quality-select" title="Sleep timer" aria-label="Sleep timer">
+              <option value="0" selected>⏱ Off</option>
+              <option value="15">⏱ 15m</option>
+              <option value="30">⏱ 30m</option>
+              <option value="45">⏱ 45m</option>
+              <option value="60">⏱ 60m</option>
+            </select>
+            <span class="stat-pill sleep-badge" id="sleep-badge" hidden aria-live="polite"></span>
+          </div>
+
+          <label class="sr-only" for="quality-select">Audio quality</label>
+          <select id="quality-select" class="quality-select" title="Audio quality">
+            <option value="320">320k</option>
+            <option value="160" selected>160k</option>
+            <option value="96">96k</option>
+          </select>
+
+          <button
+            type="button"
+            class="mini-icon-btn"
+            id="mute-btn"
+            aria-label="Mute audio"
+            aria-pressed="false"
+            title="Mute (M)"
+          >
+            🔊
+          </button>
+
+          <label class="sr-only" for="volume-slider">Volume</label>
+          <input
+            type="range"
+            id="volume-slider"
+            class="range-slider volume-slider"
+            min="0"
+            max="1"
+            step="0.02"
+            value="0.85"
+            aria-label="Volume"
+          />
+        </div>
+      </div>
+      <p class="sr-only" id="player-announce" aria-live="polite"></p>
+    </footer>
+
+    <audio id="audio-el" preload="metadata"></audio>
+    <script src="music.js" defer></script>
+    <script src="palette.js" defer></script>
+  </body>
+</html>

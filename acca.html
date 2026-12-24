@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="citrus">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="ACCA Fun Lab by sarangrahan — Spot the Audit Red Flag, Balance the Sheet puzzle, and Excel Shortcut Speed Trainer."
+    />
+    <meta name="theme-color" content="#FFF8EE" />
+    <title>ACCA Fun Lab — sarangrahan</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem("sr-theme");
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute(
+            "data-theme",
+            savedTheme || (prefersDark ? "dark" : "light")
+          );
+          var savedAccent = localStorage.getItem("sr-accent");
+          if (savedAccent) {
+            document.documentElement.setAttribute("data-accent", savedAccent);
+          }
+        } catch (e) {
+          /* Storage unavailable; keep defaults. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="acca.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#acca-main">Skip to ACCA Fun Lab</a>
+
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <div class="acca-brand-group">
+          <a class="brand" href="index.html" aria-label="Back to sarangrahan portfolio">
+            <span class="brand-badge" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="22" height="22" focusable="false">
+                <circle cx="11" cy="13" r="2.2" fill="currentColor" />
+                <circle cx="21" cy="13" r="2.2" fill="currentColor" />
+                <path
+                  d="M9.5 19.5c2 3.5 11 3.5 13 0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span class="brand-name">sarangrahan</span>
+          </a>
+          <span class="acca-chip" aria-label="ACCA Fun Lab">
+            <span aria-hidden="true">⚖</span> ACCA Lab
+          </span>
+        </div>
+
+        <div class="header-actions">
+          <nav class="site-nav" id="primary-nav" aria-label="Primary">
+            <ul class="nav-list">
+              <li><a href="index.html">Portfolio</a></li>
+              <li><a href="#audit-game">Audit Quiz</a></li>
+              <li><a href="#balance-puzzle">Balance</a></li>
+              <li><a href="#excel-trainer">Excel</a></li>
+              <li><a href="#numpad-test">10-Key</a></li>
+              <li><a href="music.html">Music</a></li>
+            </ul>
+          </nav>
+
+          <button
+            class="icon-btn theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Switch to dark theme"
+            aria-pressed="false"
+            title="Toggle light/dark theme (shortcut: T)"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2" />
+              <path
+                d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+              <path
+                d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+
+          <button
+            class="icon-btn menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="acca-main">
+      <!-- HERO -->
+      <section class="acca-hero" aria-labelledby="acca-title">
+        <div class="container acca-hero-inner">
+          <div class="acca-hero-copy">
+            <p class="pill-badge">
+              <span class="status-dot" aria-hidden="true"></span>
+              Debits equal Credits · Vibes stay balanced
+            </p>
+            <h1 id="acca-title" class="hero-title">
+              The <span class="sticker sticker-accent">ACCA</span> Fun Lab —
+              numbers with <span class="sticker sticker-alt">personality</span>.
+            </h1>
+            <p class="hero-lead">
+              A lightweight corner blending my <strong>ACCA / accounting</strong> side with
+              playful web experiments: bite-sized audit mysteries, a visual
+              balance-sheet seesaw puzzle, and a cross-OS Excel shortcut trainer.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="#audit-game">Spot Red Flags →</a>
+              <a class="btn btn-secondary" href="#balance-puzzle">Balance the Sheet</a>
+              <a class="btn btn-secondary" href="#excel-trainer">Excel Trainer</a>
+              <a class="btn btn-secondary" href="music.html">Study Radio ♪</a>
+            </div>
+          </div>
+
+          <div class="card acca-score-card" aria-label="Your ACCA Lab progress">
+            <p class="eyebrow">Session Board</p>
+            <h2 class="card-title">Your Lab Progress</h2>
+            <div class="acca-kpi-grid">
+              <div class="acca-kpi">
+                <span class="acca-kpi-val" id="kpi-audit">0/8</span>
+                <span class="acca-kpi-label">Cases Solved</span>
+              </div>
+              <div class="acca-kpi">
+                <span class="acca-kpi-val" id="kpi-balance">0/5</span>
+                <span class="acca-kpi-label">Sheets Balanced</span>
+              </div>
+              <div class="acca-kpi">
+                <span class="acca-kpi-val" id="kpi-excel">0</span>
+                <span class="acca-kpi-label">Best Excel Streak</span>
+              </div>
+              <div class="acca-kpi">
+                <span class="acca-kpi-val" id="kpi-rank">Intern</span>
+                <span class="acca-kpi-label">Audit Rank</span>
+              </div>
+              <div class="acca-kpi">
+                <span class="acca-kpi-val" id="kpi-numpad">0</span>
+                <span class="acca-kpi-label">Best 10-Key KPM</span>
+              </div>
+            </div>
+            <div class="palette-bar" role="group" aria-label="Choose accent palette">
+              <span class="palette-label">Vibe:</span>
+              <button type="button" class="swatch-btn" data-accent-pick="citrus" aria-pressed="true">
+                <span class="swatch-dot" style="--dot: #ff5a36" aria-hidden="true"></span>Citrus
+              </button>
+              <button type="button" class="swatch-btn" data-accent-pick="mint" aria-pressed="false">
+                <span class="swatch-dot" style="--dot: #2ee5a8" aria-hidden="true"></span>Mint
+              </button>
+              <button type="button" class="swatch-btn" data-accent-pick="berry" aria-pressed="false">
+                <span class="swatch-dot" style="--dot: #b794f4" aria-hidden="true"></span>Berry
+              </button>
+              <button type="button" class="swatch-btn" data-accent-pick="retro" aria-pressed="false">
+                <span class="swatch-dot" style="--dot: #ffc93c" aria-hidden="true"></span>Retro
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. SPOT THE AUDIT RED FLAG + 2. BALANCE THE SHEET -->
+      <section class="section" id="audit-game" aria-labelledby="audit-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Playable Accounting</p>
+              <h2 id="audit-title" class="section-title">Spot the Flag &amp; Balance the Sheet</h2>
+            </div>
+            <p class="section-note">
+              Two bite-sized games — quick explanations, zero textbooks required.
+            </p>
+          </div>
+
+          <div class="acca-two-col">
+            <!-- Spot the Audit Red Flag -->
+            <div class="card acca-card">
+              <div class="play-head">
+                <div class="card-top-row">
+                  <h3 class="card-title">Spot the Audit Red Flag</h3>
+                  <span class="stat-pill" id="audit-progress">Case 1 / 8</span>
+                </div>
+                <p class="card-sub">Read the quick clue and call the audit issue.</p>
+              </div>
+
+              <div class="mini-stats">
+                <span class="stat-pill">Score <strong id="audit-score">0</strong></span>
+                <span class="stat-pill">Streak <strong id="audit-streak">0</strong></span>
+                <span class="stat-pill">Best <strong id="audit-best">0</strong></span>
+              </div>
+
+              <div class="case-box" id="audit-case-box">
+                <p class="case-kicker" id="audit-case-tag">Sales &amp; Receivables</p>
+                <p class="case-text" id="audit-case-text"></p>
+              </div>
+
+              <div class="option-grid" id="audit-options" role="group" aria-label="Audit red flag choices"></div>
+
+              <div class="feedback-box" id="audit-feedback" hidden aria-live="polite"></div>
+
+              <div class="play-actions">
+                <button type="button" class="btn btn-small btn-primary" id="audit-next" disabled>
+                  Next case →
+                </button>
+                <button type="button" class="btn btn-small btn-secondary" id="audit-restart">
+                  Restart
+                </button>
+              </div>
+            </div>
+
+            <!-- Balance the Sheet Seesaw Puzzle -->
+            <div class="card acca-card" id="balance-puzzle">
+              <div class="play-head">
+                <div class="card-top-row">
+                  <h3 class="card-title">Balance the Sheet</h3>
+                  <span class="stat-pill" id="bal-progress">Puzzle 1 / 5</span>
+                </div>
+                <p class="card-sub">Pick the adjusting entry that snaps the seesaw flat.</p>
+              </div>
+
+              <p class="case-text bal-scenario" id="bal-scenario"></p>
+
+              <!-- Visual CSS Seesaw -->
+              <div class="seesaw-stage" aria-hidden="true">
+                <div class="seesaw-beam" id="seesaw-beam">
+                  <div class="seesaw-pan pan-left">
+                    <span class="pan-label">Assets</span>
+                    <strong class="pan-num" id="pan-assets">0</strong>
+                  </div>
+                  <div class="seesaw-pan pan-right">
+                    <span class="pan-label">L + E</span>
+                    <strong class="pan-num" id="pan-le">0</strong>
+                  </div>
+                </div>
+                <div class="seesaw-fulcrum">▲</div>
+              </div>
+
+              <div class="bal-readout" id="bal-readout" aria-live="polite"></div>
+
+              <div class="option-grid" id="bal-options" role="group" aria-label="Adjusting entry choices"></div>
+
+              <div class="feedback-box" id="bal-feedback" hidden aria-live="polite"></div>
+
+              <div class="play-actions">
+                <button type="button" class="btn btn-small btn-secondary" id="bal-hint-btn">
+                  Hint
+                </button>
+                <button type="button" class="btn btn-small btn-primary" id="bal-next" disabled>
+                  Next puzzle →
+                </button>
+                <button type="button" class="btn btn-small btn-secondary" id="bal-reset">
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. EXCEL SHORTCUT SPEED TRAINER -->
+      <section class="section" id="excel-trainer" aria-labelledby="excel-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Spreadsheet Reflexes</p>
+              <h2 id="excel-title" class="section-title">Excel Shortcut Speed Trainer</h2>
+            </div>
+            <div class="filter-group" role="group" aria-label="Operating system shortcuts">
+              <button type="button" class="filter-btn os-btn" data-os="win" aria-pressed="true">Windows</button>
+              <button type="button" class="filter-btn os-btn" data-os="mac" aria-pressed="false">macOS</button>
+            </div>
+          </div>
+
+          <div class="card excel-card">
+            <div class="excel-top">
+              <div class="mini-stats">
+                <span class="stat-pill">Score <strong id="ex-score">0</strong></span>
+                <span class="stat-pill">Streak <strong id="ex-streak">0</strong></span>
+                <span class="stat-pill">Best <strong id="ex-best">0</strong></span>
+                <span class="stat-pill">Time <strong id="ex-time">30s</strong></span>
+              </div>
+
+              <div class="filter-group" role="group" aria-label="Trainer mode">
+                <button type="button" class="chip-btn ex-mode-btn" data-ex-mode="timed" aria-pressed="true">30s Sprint</button>
+                <button type="button" class="chip-btn ex-mode-btn" data-ex-mode="relaxed" aria-pressed="false">Relaxed</button>
+              </div>
+            </div>
+
+            <div class="excel-prompt-box">
+              <span class="case-kicker" id="ex-cat">Formula &amp; Speed</span>
+              <p class="excel-prompt" id="ex-prompt">Press Start to test your Excel reflexes!</p>
+              <p class="hint-text" id="ex-hint">
+                Tap the right shortcut card below — or press the real combo on your keyboard (safe while playing).
+              </p>
+            </div>
+
+            <div class="excel-choices" id="ex-choices" role="group" aria-label="Shortcut options"></div>
+
+            <div class="play-actions excel-actions">
+              <button type="button" class="btn btn-primary" id="ex-start">
+                Start Round
+                <span aria-hidden="true">▶</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="ex-skip" disabled>
+                Skip →
+              </button>
+              <button type="button" class="btn btn-secondary" id="ex-stop" disabled>
+                Stop
+              </button>
+            </div>
+
+            <p class="live-msg" id="ex-msg" aria-live="polite">
+              OS shortcuts automatically adapt when you switch Windows / macOS.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 10-KEY / NUMPAD SPEED TEST -->
+      <section class="section" id="numpad-test" aria-labelledby="numpad-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Accountant Reflexes</p>
+              <h2 id="numpad-title" class="section-title">10-Key / Numpad Speed Test</h2>
+            </div>
+            <div class="filter-group" role="group" aria-label="Number format mode">
+              <button type="button" class="filter-btn np-mode-btn" data-np-mode="int" aria-pressed="true">Integers</button>
+              <button type="button" class="filter-btn np-mode-btn" data-np-mode="dec" aria-pressed="false">Currency</button>
+              <button type="button" class="filter-btn np-mode-btn" data-np-mode="mix" aria-pressed="false">Mixed</button>
+            </div>
+          </div>
+
+          <div class="card excel-card">
+            <div class="excel-top">
+              <div class="mini-stats">
+                <span class="stat-pill">Entries <strong id="np-count">0</strong></span>
+                <span class="stat-pill">Accuracy <strong id="np-acc">100%</strong></span>
+                <span class="stat-pill">KPM <strong id="np-kpm">0</strong></span>
+                <span class="stat-pill">Best KPM <strong id="np-best">0</strong></span>
+                <span class="stat-pill">Time <strong id="np-time">30s</strong></span>
+              </div>
+              <label class="toggle-check">
+                <input type="checkbox" id="np-auto-next" checked />
+                <span>Auto-advance on exact match</span>
+              </label>
+            </div>
+
+            <div class="excel-prompt-box">
+              <span class="case-kicker">Type the number below</span>
+              <p class="numpad-target" id="np-target" aria-live="polite">48210</p>
+              <form class="numpad-form" id="np-form">
+                <label class="sr-only" for="np-input">Enter the displayed number</label>
+                <input
+                  type="text"
+                  id="np-input"
+                  class="numpad-input"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Press Start, then type…"
+                  disabled
+                />
+                <button type="submit" class="btn btn-primary" id="np-submit" disabled>Enter</button>
+              </form>
+            </div>
+
+            <div class="play-actions excel-actions">
+              <button type="button" class="btn btn-primary" id="np-start">
+                Start 30s Test
+                <span aria-hidden="true">▶</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="np-stop" disabled>
+                Stop
+              </button>
+            </div>
+            <p class="live-msg" id="np-msg" aria-live="polite">
+              Works great with a desktop numpad, top-row digits, or mobile keypad!
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>
+          © <span id="year">2026</span> sarangrahan — ACCA Fun Lab. Plain HTML, CSS &amp; JS (zero bloat, 100% balanced).
+        </p>
+        <a class="text-link" href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+
+    <div class="party-layer" id="party-layer" aria-hidden="true"></div>
+    <script src="acca.js" defer></script>
+    <script src="palette.js" defer></script>
+  </body>
+</html>

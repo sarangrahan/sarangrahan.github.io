@@ -8,8 +8,9 @@
 
   const root = document.documentElement;
   const DEFAULT_APIS = ["https://saavn.sumit.co", "https://saavn.dev"];
-  // Only endpoints that actually implement /api/modules (saavn.sumit.co returns route not found).
-  const MODULES_APIS = ["https://saavn-home.8man.in"];
+  // saavn-home.8man.in restricts CORS to hayasaka.8man.in, and saavn.sumit.co has no /api/modules route.
+  // Only call /api/modules when the user configures their own custom CORS-enabled API URL in Settings.
+  const MODULES_APIS = [];
 
   /* ------------------------------------------------------------------------
      Safe storage & string helpers (zero innerHTML with untrusted API data)
@@ -211,46 +212,48 @@
       const customBase = safeGet("sr-saavn-api", "").trim().replace(/\/+$/, "");
       const moduleBases = customBase ? [customBase, ...MODULES_APIS] : MODULES_APIS;
 
-      try {
-        const mod = await apiFetch(
-          "/api/modules?language=" + encodeURIComponent(langs.join(",")),
-          moduleBases
-        );
-        if (mod && typeof mod === "object") {
-          // 1) Ready-to-play trending songs (already have downloadUrl[])
-          const trendingSongs =
-            (mod.trending && Array.isArray(mod.trending.songs) && mod.trending.songs) || [];
-          trendingSongs.forEach((raw) => {
-            const song = normalizeSong(raw);
-            if (song && !seen.has(song.id) && Object.keys(song.urls || {}).length > 0) {
-              seen.add(song.id);
-              collected.push(song);
-            }
-          });
-
-          // 2) New-release singles inside mod.albums (strictly type === "song")
-          const singleReleases = Array.isArray(mod.albums)
-            ? mod.albums
-                .filter((a) => a && String(a.type || "").toLowerCase() === "song" && a.id)
-                .map(normalizeSong)
-                .filter((s) => s && !seen.has(s.id))
-                .slice(0, 10)
-            : [];
-
-          if (singleReleases.length) {
-            const hydrated = await Promise.all(
-              singleReleases.map((s) => ensureSongUrls(s).catch(() => s))
-            );
-            hydrated.forEach((song) => {
+      if (moduleBases.length) {
+        try {
+          const mod = await apiFetch(
+            "/api/modules?language=" + encodeURIComponent(langs.join(",")),
+            moduleBases
+          );
+          if (mod && typeof mod === "object") {
+            // 1) Ready-to-play trending songs (already have downloadUrl[])
+            const trendingSongs =
+              (mod.trending && Array.isArray(mod.trending.songs) && mod.trending.songs) || [];
+            trendingSongs.forEach((raw) => {
+              const song = normalizeSong(raw);
               if (song && !seen.has(song.id) && Object.keys(song.urls || {}).length > 0) {
                 seen.add(song.id);
                 collected.push(song);
               }
             });
+
+            // 2) New-release singles inside mod.albums (strictly type === "song")
+            const singleReleases = Array.isArray(mod.albums)
+              ? mod.albums
+                  .filter((a) => a && String(a.type || "").toLowerCase() === "song" && a.id)
+                  .map(normalizeSong)
+                  .filter((s) => s && !seen.has(s.id))
+                  .slice(0, 10)
+              : [];
+
+            if (singleReleases.length) {
+              const hydrated = await Promise.all(
+                singleReleases.map((s) => ensureSongUrls(s).catch(() => s))
+              );
+              hydrated.forEach((song) => {
+                if (song && !seen.has(song.id) && Object.keys(song.urls || {}).length > 0) {
+                  seen.add(song.id);
+                  collected.push(song);
+                }
+              });
+            }
           }
+        } catch {
+          /* Fallback to search below. */
         }
-      } catch {
-        /* CORS/network fallback to search below. */
       }
 
       // 3) Top up (or fully populate) via /api/search/songs so Trending always has plenty of playable tracks

@@ -8,9 +8,10 @@
 
   const root = document.documentElement;
   const DEFAULT_APIS = ["https://saavn.sumit.co", "https://saavn.dev"];
-  // saavn-home.8man.in restricts CORS to hayasaka.8man.in, and saavn.sumit.co has no /api/modules route.
-  // Only call /api/modules when the user configures their own custom CORS-enabled API URL in Settings.
-  const MODULES_APIS = [];
+  // saavn-home.8man.in restricts CORS to hayasaka.8man.in; route /api/modules through the user's CORS proxy.
+  // If a custom API URL is set in Settings, that endpoint is tried first, then this proxy, then search fallback.
+  const MODULES_PROXY_PREFIX = "https://proxy1.celluloid-1-cellu.workers.dev/?url=";
+  const MODULES_ORIGIN = "https://saavn-home.8man.in";
 
   /* ------------------------------------------------------------------------
      Safe storage & string helpers (zero innerHTML with untrusted API data)
@@ -210,49 +211,79 @@
       const seen = new Set();
       const collected = [];
       const customBase = safeGet("sr-saavn-api", "").trim().replace(/\/+$/, "");
-      const moduleBases = customBase ? [customBase, ...MODULES_APIS] : MODULES_APIS;
 
-      if (moduleBases.length) {
-        try {
-          const mod = await apiFetch(
-            "/api/modules?language=" + encodeURIComponent(langs.join(",")),
-            moduleBases
-          );
-          if (mod && typeof mod === "object") {
-            // 1) Ready-to-play trending songs (already have downloadUrl[])
-            const trendingSongs =
-              (mod.trending && Array.isArray(mod.trending.songs) && mod.trending.songs) || [];
-            trendingSongs.forEach((raw) => {
-              const song = normalizeSong(raw);
-              if (song && !seen.has(song.id) && Object.keys(song.urls || {}).length > 0) {
-                seen.add(song.id);
-                collected.push(song);
-              }
-            });
+      async function fetchModulesForLang(lang) {
+        const targetPath = "/api/modules?language=" + encodeURIComponent(lang);
+        const candidates = [];
+        if (customBase) candidates.push(customBase + targetPath);
+        candidates.push(MODULES_PROXY_PREFIX + encodeURIComponent(MODULES_ORIGIN + targetPath));
 
-            // 2) New-release singles inside mod.albums (strictly type === "song")
-            const singleReleases = Array.isArray(mod.albums)
-              ? mod.albums
-                  .filter((a) => a && String(a.type || "").toLowerCase() === "song" && a.id)
-                  .map(normalizeSong)
-                  .filter((s) => s && !seen.has(s.id))
-                  .slice(0, 10)
-              : [];
-
-            if (singleReleases.length) {
-              const hydrated = await Promise.all(
-                singleReleases.map((s) => ensureSongUrls(s).catch(() => s))
-              );
-              hydrated.forEach((song) => {
-                if (song && !seen.has(song.id) && Object.keys(song.urls || {}).length > 0) {
-                  seen.add(song.id);
-                  collected.push(song);
-                }
-              });
-            }
+        for (const url of candidates) {
+          try {
+            const res = await fetch(url, { headers: { Accept: "application/json" } });
+            if (!res.ok) continue;
+            const json = await res.json();
+            if (json && json.success === false) continue;
+            const data = json && json.data !== undefined ? json.data : json;
+            if (data && typeof data === "object") return data;
+          } catch {
+            /* Try next candidate or fall back to search. */
           }
-        } catch {
-          /* Fallback to search below. */
+        }
+        return null;
+      }
+
+      const modResults = await Promise.all(
+        langs.slice(0, 4).map((l) => fetchModulesForLang(l))
+      );
+      const validMods = modResults.filter(Boolean);
+
+      if (validMods.length) {
+        // 1) Ready-to-play trending songs (already have downloadUrl[]), interleaved across languages
+        const trendingBatches = validMods.map((mod) =>
+          (mod.trending && Array.isArray(mod.trending.songs) ? mod.trending.songs : [])
+            .map(normalizeSong)
+            .filter((s) => s && Object.keys(s.urls || {}).length > 0)
+        );
+        mergePlayable(trendingBatches, 24).forEach((song) => {
+          if (!seen.has(song.id)) {
+            seen.add(song.id);
+            collected.push(song);
+          }
+        });
+
+        // 2) New-release singles inside mod.albums (strictly type === "song"), capped at 10 hydrations total
+        const singleBatches = validMods.map((mod) =>
+          Array.isArray(mod.albums)
+            ? mod.albums
+                .filter((a) => a && String(a.type || "").toLowerCase() === "song" && a.id)
+                .map(normalizeSong)
+                .filter((s) => s && !seen.has(s.id))
+            : []
+        );
+        const singlesToHydrate = [];
+        const singleSeen = new Set();
+        const maxSingles = Math.max(0, ...singleBatches.map((b) => b.length));
+        for (let i = 0; i < maxSingles && singlesToHydrate.length < 10; i += 1) {
+          singleBatches.forEach((b) => {
+            const s = b[i];
+            if (s && !seen.has(s.id) && !singleSeen.has(s.id) && singlesToHydrate.length < 10) {
+              singleSeen.add(s.id);
+              singlesToHydrate.push(s);
+            }
+          });
+        }
+
+        if (singlesToHydrate.length) {
+          const hydrated = await Promise.all(
+            singlesToHydrate.map((s) => ensureSongUrls(s).catch(() => s))
+          );
+          hydrated.forEach((song) => {
+            if (song && !seen.has(song.id) && Object.keys(song.urls || {}).length > 0) {
+              seen.add(song.id);
+              collected.push(song);
+            }
+          });
         }
       }
 

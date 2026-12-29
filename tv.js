@@ -145,6 +145,11 @@
   const m3uInput = document.getElementById("tv-m3u-input");
   const settingsMsg = document.getElementById("tv-settings-msg");
   const httpsOnlyToggle = document.getElementById("tv-https-only");
+  const workingFirstToggle = document.getElementById("tv-working-first");
+  const clearHealthBtn = document.getElementById("tv-clear-health");
+  const recentWrap = document.getElementById("tv-recent-wrap");
+  const recentStrip = document.getElementById("tv-recent-strip");
+  const recentClearBtn = document.getElementById("tv-recent-clear");
 
   /* ------------------------------------------------------------------------
      State
@@ -163,6 +168,9 @@
     language: safeGet("sr-tv-lang", "ALL"),
     category: safeGet("sr-tv-cat", "ALL"),
     httpsOnly: safeGet("sr-tv-https", "true") !== "false",
+    workingFirst: safeGet("sr-tv-working-first", "true") !== "false",
+    health: loadJson("sr-tv-health", {}),
+    recent: loadJson("sr-tv-recent", []),
     viewMode: safeGet("sr-tv-view", "grid"),
     favorites: loadJson("sr-tv-favs", []),
     currentChannel: null,
@@ -173,6 +181,77 @@
   };
 
   if (httpsOnlyToggle) httpsOnlyToggle.checked = state.httpsOnly;
+  if (workingFirstToggle) workingFirstToggle.checked = state.workingFirst;
+
+  function markHealth(chId, status) {
+    if (!chId) return;
+    state.health[chId] = status;
+    safeSet("sr-tv-health", JSON.stringify(state.health));
+    channelListEl.querySelectorAll(".tv-ch-item").forEach((li) => {
+      if (li.getAttribute("data-id") !== chId) return;
+      li.classList.toggle("is-health-bad", status === "bad");
+      let dot = li.querySelector(".tv-health-dot");
+      if (!dot) {
+        dot = document.createElement("span");
+        dot.className = "tv-health-dot";
+        li.appendChild(dot);
+      }
+      dot.classList.toggle("is-ok", status === "ok");
+      dot.classList.toggle("is-bad", status === "bad");
+      dot.textContent = status === "ok" ? "✓" : "✕";
+      dot.setAttribute("title", status === "ok" ? "Worked recently" : "Failed to load recently");
+    });
+  }
+
+  function recordRecent(ch) {
+    if (!ch || !ch.id) return;
+    state.recent = [ch, ...state.recent.filter((r) => r.id !== ch.id)].slice(0, 6);
+    safeSet("sr-tv-recent", JSON.stringify(state.recent));
+    renderRecent();
+  }
+
+  function renderRecent() {
+    if (!recentWrap || !recentStrip) return;
+    if (!state.recent.length) {
+      recentWrap.hidden = true;
+      return;
+    }
+    recentWrap.hidden = false;
+    recentStrip.innerHTML = "";
+    state.recent.forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tv-recent-pill";
+      btn.textContent = "● " + ch.name;
+      btn.addEventListener("click", () => playChannel(ch, -1));
+      recentStrip.appendChild(btn);
+    });
+  }
+
+  if (workingFirstToggle) {
+    workingFirstToggle.addEventListener("change", () => {
+      state.workingFirst = workingFirstToggle.checked;
+      safeSet("sr-tv-working-first", String(state.workingFirst));
+      applyFilter();
+    });
+  }
+
+  if (clearHealthBtn) {
+    clearHealthBtn.addEventListener("click", () => {
+      state.health = {};
+      safeSet("sr-tv-health", "{}");
+      if (settingsMsg) settingsMsg.textContent = "Cleared saved channel health history.";
+      applyFilter();
+    });
+  }
+
+  if (recentClearBtn) {
+    recentClearBtn.addEventListener("click", () => {
+      state.recent = [];
+      safeSet("sr-tv-recent", "[]");
+      renderRecent();
+    });
+  }
 
   function announce(msg) {
     if (announceEl) announceEl.textContent = msg;
@@ -550,6 +629,14 @@
       });
     }
 
+    if (state.workingFirst) {
+      pool = pool.slice().sort((a, b) => {
+        const rank = (ch) => (state.health[ch.id] === "ok" ? 0 : state.health[ch.id] === "bad" ? 2 : 1);
+        const diff = rank(a) - rank(b);
+        return diff !== 0 ? diff : a.name.localeCompare(b.name);
+      });
+    }
+
     state.filtered = pool;
     state.visibleCount = PAGE_SIZE;
     renderChannels();
@@ -794,6 +881,7 @@
       detail = "This channel is marked Geo-blocked by iptv-org and may only play in its home region.";
     }
 
+    markHealth(ch.id, "bad");
     setStatus("OFFLINE", "error");
     if (playerShell) playerShell.classList.remove("is-playing");
     setOverlay("error", ch.name + " cannot play", detail);
@@ -910,6 +998,10 @@
     hideAlert();
     setOverlay("hidden");
     setStatus("LIVE", "live");
+    if (state.currentChannel) {
+      markHealth(state.currentChannel.id, "ok");
+      recordRecent(state.currentChannel);
+    }
     if (playerShell) playerShell.classList.add("is-playing");
     if (metaRes && video.videoHeight) metaRes.textContent = video.videoHeight + "p";
     updatePlayBtn();
@@ -1120,6 +1212,15 @@
       favBtn.addEventListener("click", () => toggleFav(ch));
 
       li.append(logoBtn, textBtn, favBtn);
+      const h = state.health[ch.id];
+      if (h === "ok" || h === "bad") {
+        li.classList.toggle("is-health-bad", h === "bad");
+        const dot = document.createElement("span");
+        dot.className = "tv-health-dot " + (h === "ok" ? "is-ok" : "is-bad");
+        dot.textContent = h === "ok" ? "✓" : "✕";
+        dot.setAttribute("title", h === "ok" ? "Worked recently" : "Failed to load recently");
+        li.appendChild(dot);
+      }
       channelListEl.appendChild(li);
     });
 
@@ -1191,6 +1292,7 @@
 
   /* Boot */
   updateFavCount();
+  renderRecent();
   syncModeUI();
   applyViewMode(state.viewMode);
   loadCatalog();

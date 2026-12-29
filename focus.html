@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="citrus">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Focus Room by sarangrahan — distraction-free Pomodoro timer, synthesized ambient sounds, and quick study checklist."
+    />
+    <meta name="theme-color" content="#FFF8EE" />
+    <title>Focus Room — sarangrahan</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem("sr-theme");
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute(
+            "data-theme",
+            savedTheme || (prefersDark ? "dark" : "light")
+          );
+          var savedAccent = localStorage.getItem("sr-accent");
+          if (savedAccent) {
+            document.documentElement.setAttribute("data-accent", savedAccent);
+          }
+        } catch (e) {
+          /* Storage unavailable; keep defaults. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="focus.css" />
+  </head>
+  <body class="focus-page">
+    <a class="skip-link" href="#focus-main">Skip to Focus Room</a>
+
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <div class="focus-brand-group">
+          <a class="brand" href="index.html" aria-label="Back to sarangrahan portfolio">
+            <span class="brand-badge" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="22" height="22" focusable="false">
+                <circle cx="11" cy="13" r="2.2" fill="currentColor" />
+                <circle cx="21" cy="13" r="2.2" fill="currentColor" />
+                <path
+                  d="M9.5 19.5c2 3.5 11 3.5 13 0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span class="brand-name">sarangrahan</span>
+          </a>
+          <span class="focus-chip" aria-label="Focus Room">
+            <span aria-hidden="true">☕</span> Focus Room
+          </span>
+        </div>
+
+        <div class="header-actions">
+          <a class="icon-btn nav-mini-link" href="music.html" title="Open Radio Music Player" aria-label="Open Radio Music Player">♪</a>
+          <a class="icon-btn nav-mini-link" href="acca.html" title="Open ACCA Fun Lab" aria-label="Open ACCA Fun Lab">⚖</a>
+          <button
+            class="icon-btn theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Switch to dark theme"
+            aria-pressed="false"
+            title="Toggle light/dark theme (shortcut: T)"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2" />
+              <path
+                d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
+              <path
+                d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="focus-main" class="container focus-main">
+      <div class="focus-grid">
+        <!-- Main Timer Card -->
+        <section class="card timer-card" aria-labelledby="focus-heading">
+          <div class="timer-top">
+            <div>
+              <p class="eyebrow">Pomodoro Studio</p>
+              <h1 id="focus-heading" class="timer-heading">Deep Focus Mode</h1>
+            </div>
+            <span class="stat-pill" id="session-count-pill">Today: <strong id="session-count">0</strong></span>
+          </div>
+
+          <!-- Preset Selector -->
+          <div class="preset-row" role="group" aria-label="Timer presets">
+            <button type="button" class="preset-btn" data-work="25" data-break="5" aria-pressed="true">25 / 5 Classic</button>
+            <button type="button" class="preset-btn" data-work="50" data-break="10" aria-pressed="false">50 / 10 Deep</button>
+            <button type="button" class="preset-btn" data-work="15" data-break="3" aria-pressed="false">15 / 3 Sprint</button>
+          </div>
+
+          <!-- Phase Tabs -->
+          <div class="phase-row" role="group" aria-label="Current phase">
+            <button type="button" class="phase-btn" data-phase="focus" aria-pressed="true">Focus</button>
+            <button type="button" class="phase-btn" data-phase="break" aria-pressed="false">Break</button>
+          </div>
+
+          <!-- Big Crisp Countdown -->
+          <div class="clock-wrap">
+            <p class="active-task-banner" id="active-task-banner">No task pinned — just vibe and focus.</p>
+            <p class="clock-display" id="clock-display" aria-live="off">25:00</p>
+            <div class="clock-track" role="progressbar" aria-label="Timer progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="clock-track">
+              <div class="clock-fill" id="clock-fill"></div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="timer-actions">
+            <button type="button" class="btn btn-primary" id="timer-toggle">Start Focus</button>
+            <button type="button" class="btn btn-secondary" id="timer-reset">Reset</button>
+            <button type="button" class="btn btn-secondary" id="timer-skip">Skip →</button>
+            <button type="button" class="icon-btn" id="chime-toggle" aria-pressed="false" aria-label="Mute completion chime" title="Toggle end chime">🔔</button>
+          </div>
+
+          <p class="live-msg timer-msg" id="timer-msg" aria-live="polite">
+            Shortcut: <kbd>Space</kbd> start/pause · <kbd>R</kbd> reset · <kbd>T</kbd> theme.
+          </p>
+
+          <!-- Palette picker tucked cleanly -->
+          <div class="palette-bar timer-palette" role="group" aria-label="Choose accent palette">
+            <span class="palette-label">Vibe:</span>
+            <button type="button" class="swatch-btn" data-accent-pick="citrus" aria-pressed="true">
+              <span class="swatch-dot" style="--dot: #ff5a36" aria-hidden="true"></span>Citrus
+            </button>
+            <button type="button" class="swatch-btn" data-accent-pick="mint" aria-pressed="false">
+              <span class="swatch-dot" style="--dot: #2ee5a8" aria-hidden="true"></span>Mint
+            </button>
+            <button type="button" class="swatch-btn" data-accent-pick="berry" aria-pressed="false">
+              <span class="swatch-dot" style="--dot: #b794f4" aria-hidden="true"></span>Berry
+            </button>
+            <button type="button" class="swatch-btn" data-accent-pick="retro" aria-pressed="false">
+              <span class="swatch-dot" style="--dot: #ffc93c" aria-hidden="true"></span>Retro
+            </button>
+          </div>
+        </section>
+
+        <!-- Side Stack: Ambient Mixer + Study Tasks -->
+        <div class="focus-side">
+          <!-- Web Audio Ambient Sound Mixer (zero MP3 files!) -->
+          <section class="card focus-panel" aria-labelledby="ambient-title">
+            <div class="panel-head">
+              <div>
+                <h2 id="ambient-title" class="card-title">Ambient Sound Mixer</h2>
+                <p class="card-sub">Synthesized live — zero audio files downloaded.</p>
+              </div>
+              <button type="button" class="btn btn-small btn-secondary" id="ambient-stop">Mute All</button>
+            </div>
+
+            <div class="ambient-list">
+              <div class="ambient-row">
+                <button type="button" class="ambient-toggle" data-sound="brown" aria-pressed="false">
+                  <span aria-hidden="true">🌊</span> Brown Noise
+                </button>
+                <label class="sr-only" for="vol-brown">Brown noise volume</label>
+                <input id="vol-brown" type="range" class="ambient-slider" data-sound-vol="brown" min="0" max="1" step="0.02" value="0.45" />
+              </div>
+
+              <div class="ambient-row">
+                <button type="button" class="ambient-toggle" data-sound="rain" aria-pressed="false">
+                  <span aria-hidden="true">🌧</span> Soft Rain
+                </button>
+                <label class="sr-only" for="vol-rain">Soft rain volume</label>
+                <input id="vol-rain" type="range" class="ambient-slider" data-sound-vol="rain" min="0" max="1" step="0.02" value="0.4" />
+              </div>
+
+              <div class="ambient-row">
+                <button type="button" class="ambient-toggle" data-sound="hum" aria-pressed="false">
+                  <span aria-hidden="true">✨</span> Warm Hum
+                </button>
+                <label class="sr-only" for="vol-hum">Warm hum volume</label>
+                <input id="vol-hum" type="range" class="ambient-slider" data-sound-vol="hum" min="0" max="1" step="0.02" value="0.28" />
+              </div>
+            </div>
+            <p class="live-msg" id="ambient-msg" aria-live="polite">Tap any sound to layer cozy background audio.</p>
+          </section>
+
+          <!-- Study Checklist -->
+          <section class="card focus-panel" aria-labelledby="tasks-title">
+            <div class="panel-head">
+              <div>
+                <h2 id="tasks-title" class="card-title">Session Checklist</h2>
+                <p class="card-sub">Tap 📌 to pin your current focus goal.</p>
+              </div>
+              <button type="button" class="btn btn-small btn-secondary" id="clear-done-btn">Clear Done</button>
+            </div>
+
+            <form class="task-form" id="task-form">
+              <label class="sr-only" for="task-input">Add a study task</label>
+              <input
+                type="text"
+                id="task-input"
+                class="task-input"
+                placeholder="e.g. Finish 20 SBR questions…"
+                maxlength="80"
+              />
+              <button type="submit" class="btn btn-small btn-primary">Add</button>
+            </form>
+
+            <ul class="task-list" id="task-list" aria-label="Study tasks"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span id="year">2026</span> sarangrahan — Focus Room. Zero audio downloads, zero distractions.</p>
+        <div class="play-actions">
+          <a class="text-link" href="music.html">Radio ♪</a>
+          <a class="text-link" href="acca.html">ACCA Lab ⚖</a>
+          <a class="text-link" href="index.html">Portfolio ↑</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="focus.js" defer></script>
+    <script src="palette.js" defer></script>
+  </body>
+</html>

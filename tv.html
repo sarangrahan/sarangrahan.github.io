@@ -127,10 +127,17 @@
           </button>
         </div>
 
-        <label class="toggle-check">
-          <input type="checkbox" id="tv-https-only" checked />
-          <span>HTTPS streams only</span>
-        </label>
+        <div class="tv-settings-toggles">
+          <label class="toggle-check">
+            <input type="checkbox" id="tv-https-only" checked />
+            <span>HTTPS streams only</span>
+          </label>
+          <label class="toggle-check">
+            <input type="checkbox" id="tv-working-first" checked />
+            <span>Sort working channels first</span>
+          </label>
+          <button type="button" class="btn btn-small btn-secondary" id="tv-clear-health">Clear health</button>
+        </div>
       </div>
     </section>
 
@@ -231,6 +238,15 @@
 
       <!-- Right Sidebar: Multi-Filter JSON Browser -->
       <aside class="card tv-sidebar" aria-label="Channel browser">
+        <!-- Recently Watched Strip -->
+        <div class="tv-recent-wrap" id="tv-recent-wrap" hidden>
+          <div class="tv-recent-head">
+            <span class="tv-filter-label">Recently Watched</span>
+            <button type="button" class="tv-recent-clear" id="tv-recent-clear">Clear</button>
+          </div>
+          <div class="tv-recent-strip" id="tv-recent-strip" role="group" aria-label="Recently watched channels"></div>
+        </div>
+
         <!-- Mode / Favorites Bar -->
         <div class="tv-mode-row">
           <button type="button" class="tv-tab-btn" id="tv-mode-all" aria-pressed="true">JSON Catalog</button>

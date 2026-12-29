@@ -6,16 +6,16 @@
     <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
-      content="Portfolio & playful web corner of sarangrahan — fast, low-usage, accessible projects built for every OS and screen."
+      content="sarangrahan — lightweight web apps, music, live TV, focus tools, and ACCA games."
     />
-    <meta property="og:title" content="sarangrahan — Playful Web Portfolio" />
+    <meta property="og:title" content="sarangrahan" />
     <meta
       property="og:description"
-      content="Modern, lightweight, and fun web projects with accessibility and cross-OS comfort built in."
+      content="Playful, fast web apps — Radio, Live TV, Focus Room & ACCA Lab."
     />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#FFF8EE" />
-    <title>sarangrahan — Playful Web Portfolio</title>
+    <title>sarangrahan</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <script>
       (function () {
@@ -24,22 +24,23 @@
           var prefersDark =
             window.matchMedia &&
             window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var theme = savedTheme || (prefersDark ? "dark" : "light");
-          document.documentElement.setAttribute("data-theme", theme);
-
+          document.documentElement.setAttribute(
+            "data-theme",
+            savedTheme || (prefersDark ? "dark" : "light")
+          );
           var savedAccent = localStorage.getItem("sr-accent");
           if (savedAccent) {
             document.documentElement.setAttribute("data-accent", savedAccent);
           }
         } catch (e) {
-          /* Storage blocked or unavailable; keep defaults. */
+          /* Storage unavailable; keep defaults. */
         }
       })();
     </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
+  <body class="home-page">
+    <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header" id="top">
       <div class="container header-inner">
@@ -61,34 +62,15 @@
         </a>
 
         <div class="header-actions">
-          <nav class="site-nav" id="primary-nav" aria-label="Primary">
-            <ul class="nav-list">
-              <li><a href="#work">Work</a></li>
-              <li><a href="#playground">Play</a></li>
-              <li><a href="music.html">Music</a></li>
-              <li><a href="tv.html">TV</a></li>
-              <li><a href="acca.html">ACCA Lab</a></li>
-              <li><a href="#about">About</a></li>
-              <li><a href="#contact">Say Hi</a></li>
-            </ul>
-          </nav>
-
           <button
             class="icon-btn theme-toggle"
             id="theme-toggle"
             type="button"
             aria-label="Switch to dark theme"
             aria-pressed="false"
-            title="Toggle light/dark theme (shortcut: T)"
+            title="Toggle theme (T)"
           >
-            <svg
-              class="icon-sun"
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              aria-hidden="true"
-              focusable="false"
-            >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
               <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2" />
               <path
                 d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"
@@ -97,14 +79,7 @@
                 stroke-linecap="round"
               />
             </svg>
-            <svg
-              class="icon-moon"
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              aria-hidden="true"
-              focusable="false"
-            >
+            <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
               <path
                 d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"
                 fill="none"
@@ -115,24 +90,6 @@
             </svg>
             <span class="sr-only" id="theme-status">Light theme active</span>
           </button>
-
-          <button
-            class="icon-btn menu-toggle"
-            id="menu-toggle"
-            type="button"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="primary-nav"
-          >
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-              <path
-                d="M4 7h16M4 12h16M4 17h16"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-              />
-            </svg>
-          </button>
         </div>
       </div>
     </header>
@@ -142,200 +99,94 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="container hero-grid">
           <div class="hero-copy">
-            <p class="pill-badge">
-              <span class="status-dot" aria-hidden="true"></span>
-              Open to fun ideas &amp; collaborations
-            </p>
-
             <h1 id="hero-title" class="hero-title">
-              I build
-              <span class="sticker sticker-accent">playful</span>
-              things for the web —
-              <span class="sticker sticker-alt">fast</span>
-              &amp; kind to every device.
+              <span class="sticker sticker-accent">Playful</span>
+              web apps, built
+              <span class="sticker sticker-alt">fast</span>.
             </h1>
 
             <p class="hero-lead">
-              Hey, I'm <strong>sarangrahan</strong>. I love turning quirky ideas
-              into lightweight, stylish, and accessible web experiences that run
-              smoothly on Windows, macOS, Linux, and mobile — no bloated scripts
-              required.
+              Radio, Live TV, Focus Room &amp; ACCA games — zero bloat.
             </p>
 
             <div class="hero-cta">
               <a class="btn btn-primary" href="#work">
-                Explore Work
-                <span aria-hidden="true">→</span>
+                Apps <span aria-hidden="true">→</span>
               </a>
-              <a class="btn btn-secondary" href="acca.html">
-                ACCA Lab
-                <span aria-hidden="true">⚖</span>
-              </a>
-              <a class="btn btn-secondary" href="music.html">
-                Music Player
-                <span aria-hidden="true">♪</span>
+              <a class="btn btn-secondary" href="#playground">
+                Arcade
               </a>
             </div>
 
             <div class="palette-bar" role="group" aria-label="Choose accent palette">
               <span class="palette-label">Vibe:</span>
               <button type="button" class="swatch-btn" data-accent-pick="citrus" aria-pressed="true" aria-label="Citrus accent">
-                <span class="swatch-dot" style="--dot: #ff5a36" aria-hidden="true"></span>
-                Citrus
+                <span class="swatch-dot" style="--dot: #ff5a36" aria-hidden="true"></span>Citrus
               </button>
               <button type="button" class="swatch-btn" data-accent-pick="mint" aria-pressed="false" aria-label="Mint accent">
-                <span class="swatch-dot" style="--dot: #2ee5a8" aria-hidden="true"></span>
-                Mint
+                <span class="swatch-dot" style="--dot: #2ee5a8" aria-hidden="true"></span>Mint
               </button>
               <button type="button" class="swatch-btn" data-accent-pick="berry" aria-pressed="false" aria-label="Berry accent">
-                <span class="swatch-dot" style="--dot: #b794f4" aria-hidden="true"></span>
-                Berry
+                <span class="swatch-dot" style="--dot: #b794f4" aria-hidden="true"></span>Berry
               </button>
               <button type="button" class="swatch-btn" data-accent-pick="retro" aria-pressed="false" aria-label="Retro Gold accent">
-                <span class="swatch-dot" style="--dot: #ffc93c" aria-hidden="true"></span>
-                Retro
+                <span class="swatch-dot" style="--dot: #ffc93c" aria-hidden="true"></span>Retro
               </button>
             </div>
           </div>
 
-          <aside class="hero-card card" aria-label="Interactive vibe card">
+          <aside class="hero-card card" aria-label="Interactive mascot card">
             <button
               type="button"
               class="hero-art hero-art-btn"
               id="mascot-btn"
-              aria-label="Tap the mascot for a playful tip"
+              aria-label="Tap the mascot"
             >
               <svg viewBox="0 0 280 200" width="280" height="200" focusable="false" aria-hidden="true">
-                <!-- Background grid dots -->
                 <pattern id="dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
                   <circle cx="3" cy="3" r="1.5" fill="currentColor" opacity="0.16" />
                 </pattern>
                 <rect x="0" y="0" width="280" height="200" rx="16" fill="url(#dots)" />
-
-                <!-- Playful floating browser window -->
                 <rect x="34" y="28" width="212" height="142" rx="14" class="svg-surface" stroke="currentColor" stroke-width="3.5" />
                 <line x1="34" y1="60" x2="246" y2="60" stroke="currentColor" stroke-width="3.5" />
                 <circle cx="56" cy="44" r="5" fill="#FF5A36" stroke="currentColor" stroke-width="2" />
                 <circle cx="74" cy="44" r="5" fill="#FFC93C" stroke="currentColor" stroke-width="2" />
                 <circle cx="92" cy="44" r="5" fill="#2EE5A8" stroke="currentColor" stroke-width="2" />
-
-                <!-- Friendly character inside window -->
                 <rect x="64" y="84" width="64" height="60" rx="16" class="svg-accent" stroke="currentColor" stroke-width="3" />
                 <circle cx="85" cy="109" r="4" fill="#18181B" />
                 <circle cx="107" cy="109" r="4" fill="#18181B" />
                 <path d="M84 123c4 7 20 7 24 0" fill="none" stroke="#18181B" stroke-width="3" stroke-linecap="round" />
-
-                <!-- Little code lines -->
                 <rect x="148" y="88" width="70" height="10" rx="5" fill="currentColor" opacity="0.85" />
                 <rect x="148" y="108" width="52" height="10" rx="5" class="svg-alt" stroke="currentColor" stroke-width="1.5" />
                 <rect x="148" y="128" width="64" height="10" rx="5" fill="currentColor" opacity="0.35" />
-
-                <!-- Sparkles -->
                 <path d="M236 14l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FFC93C" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
                 <path d="M26 154l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#2EE5A8" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
               </svg>
-              <span class="mascot-bubble" id="mascot-bubble" aria-live="polite">Psst… tap me!</span>
+              <span class="mascot-bubble" id="mascot-bubble" aria-live="polite">Tap me!</span>
             </button>
 
-            <div class="vibe-box">
-              <p class="vibe-kicker">Currently:</p>
-              <p class="vibe-text" id="vibe-text" aria-live="polite">
-                Shipping tiny, snappy things on the web
-              </p>
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-secondary" id="vibe-btn">
-                  Shuffle vibe
-                  <span aria-hidden="true">↻</span>
-                </button>
-                <button type="button" class="btn btn-small btn-primary" id="party-btn">
-                  Party pop!
-                  <span aria-hidden="true">🎉</span>
-                </button>
-              </div>
+            <div class="play-actions">
+              <button type="button" class="btn btn-small btn-secondary" id="vibe-btn">
+                Vibe <span aria-hidden="true">↻</span>
+              </button>
+              <button type="button" class="btn btn-small btn-primary" id="party-btn">
+                Pop! <span aria-hidden="true">🎉</span>
+              </button>
             </div>
-
-            <p class="hint-text">
-              Shortcuts: <kbd>T</kbd> theme · <kbd>M</kbd> mood · <kbd>P</kbd> party pop.
-            </p>
+            <p class="vibe-text" id="vibe-text" aria-live="polite">Shipping tiny, snappy things</p>
           </aside>
         </div>
       </section>
 
-      <!-- WORK -->
+      <!-- APPS -->
       <section class="section" id="work" aria-labelledby="work-title">
         <div class="container">
           <div class="section-head">
-            <div>
-              <p class="eyebrow">Selected Work</p>
-              <h2 id="work-title" class="section-title">Fun builds &amp; experiments</h2>
-            </div>
-
-            <div class="filter-group" role="group" aria-label="Filter projects by category">
-              <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
-              <button type="button" class="filter-btn" data-filter="web" aria-pressed="false">Web</button>
-              <button type="button" class="filter-btn" data-filter="tools" aria-pressed="false">Tools</button>
-              <button type="button" class="filter-btn" data-filter="fun" aria-pressed="false">Fun</button>
-            </div>
+            <h2 id="work-title" class="section-title">Apps</h2>
           </div>
 
-          <p class="filter-status sr-only" id="filter-status" aria-live="polite">
-            Showing 6 projects.
-          </p>
-
-          <div class="projects-grid" id="projects-grid">
-            <article class="card project-card" data-category="fun web">
-              <div class="project-thumb thumb-citrus" aria-hidden="true">
-                <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
-                  <rect x="44" y="20" width="152" height="80" rx="12" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" />
-                  <rect x="64" y="38" width="20" height="20" rx="4" fill="#FF5A36" stroke="#18181B" stroke-width="2" />
-                  <rect x="92" y="38" width="20" height="20" rx="4" fill="#FFC93C" stroke="#18181B" stroke-width="2" />
-                  <rect x="120" y="38" width="20" height="20" rx="4" fill="#2EE5A8" stroke="#18181B" stroke-width="2" />
-                  <rect x="148" y="38" width="20" height="20" rx="4" fill="#B794F4" stroke="#18181B" stroke-width="2" />
-                  <rect x="64" y="68" width="104" height="14" rx="7" fill="#18181B" />
-                </svg>
-              </div>
-              <div class="project-body">
-                <div class="tag-row">
-                  <span class="tag">Fun</span>
-                  <span class="tag">Web</span>
-                </div>
-                <h3 class="project-title">Mini Pixel Sticker Pad</h3>
-                <p class="project-desc">
-                  A zero-canvas, fully keyboard-accessible 8×8 pixel art maker built right into this site. Draw, load presets, and copy emoji art.
-                </p>
-                <div class="project-links">
-                  <a href="#playground" class="text-link">Try it below →</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="card project-card" data-category="fun tools web">
-              <div class="project-thumb thumb-mint" aria-hidden="true">
-                <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
-                  <line x1="60" y1="62" x2="180" y2="54" stroke="#18181B" stroke-width="5" stroke-linecap="round" />
-                  <polygon points="120,62 106,96 134,96" fill="#18181B" />
-                  <rect x="52" y="34" width="46" height="24" rx="6" fill="#FFC93C" stroke="#18181B" stroke-width="2.5" />
-                  <rect x="142" y="26" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" />
-                  <text x="75" y="51" text-anchor="middle" font-size="11" font-weight="800" fill="#18181B">Dr</text>
-                  <text x="165" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#18181B">Cr</text>
-                </svg>
-              </div>
-              <div class="project-body">
-                <div class="tag-row">
-                  <span class="tag">ACCA</span>
-                  <span class="tag">Fun</span>
-                </div>
-                <h3 class="project-title">ACCA Fun Lab</h3>
-                <p class="project-desc">
-                  Spot the Audit Red Flag, Balance the Sheet seesaw puzzle, and a Windows/macOS Excel shortcut speed trainer.
-                </p>
-                <div class="project-links">
-                  <a href="acca.html" class="text-link">Open ACCA Lab ⚖</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="card project-card" data-category="fun web">
+          <div class="projects-grid">
+            <article class="card project-card">
               <div class="project-thumb thumb-retro" aria-hidden="true">
                 <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
                   <rect x="44" y="20" width="152" height="80" rx="14" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" />
@@ -348,74 +199,94 @@
                 </svg>
               </div>
               <div class="project-body">
-                <div class="tag-row">
-                  <span class="tag">Music</span>
-                  <span class="tag">Web</span>
-                </div>
-                <h3 class="project-title">sarangrahan Radio</h3>
-                <p class="project-desc">
-                  Hayasaka-inspired music player powered by the open-source JioSaavn API &amp; LRCLIB synced lyrics — with local playlists, favorites &amp; autoplay queue.
-                </p>
+                <h3 class="project-title">Radio</h3>
+                <p class="project-desc">Music, synced lyrics &amp; sleep timer.</p>
                 <div class="project-links">
-                  <a href="music.html" class="text-link">Launch player ♪</a>
+                  <a href="music.html" class="text-link">Open ♪</a>
                 </div>
               </div>
             </article>
 
-            <article class="card project-card" data-category="fun">
-              <div class="project-thumb thumb-mint" aria-hidden="true">
-                <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
-                  <rect x="64" y="16" width="112" height="88" rx="12" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" />
-                  <line x1="101" y1="22" x2="101" y2="98" stroke="#18181B" stroke-width="3" />
-                  <line x1="139" y1="22" x2="139" y2="98" stroke="#18181B" stroke-width="3" />
-                  <line x1="70" y1="45" x2="170" y2="45" stroke="#18181B" stroke-width="3" />
-                  <line x1="70" y1="74" x2="170" y2="74" stroke="#18181B" stroke-width="3" />
-                  <path d="M77 27l14 12M91 27l-14 12" stroke="#FF5A36" stroke-width="4" stroke-linecap="round" />
-                  <circle cx="120" cy="60" r="8" fill="none" stroke="#18181B" stroke-width="3.5" />
-                  <path d="M149 81l14 12M163 81l-14 12" stroke="#FF5A36" stroke-width="4" stroke-linecap="round" />
-                </svg>
-              </div>
-              <div class="project-body">
-                <div class="tag-row">
-                  <span class="tag">Fun</span>
-                  <span class="tag">Game</span>
-                </div>
-                <h3 class="project-title">Tic-Tac-Toe vs Bot</h3>
-                <p class="project-desc">
-                  Challenge a chill or smart unbeatable bot in a snappy, keyboard-friendly 3×3 showdown with saved scores.
-                </p>
-                <div class="project-links">
-                  <a href="#ttt-game" class="text-link">Play now →</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="card project-card" data-category="fun tools">
+            <article class="card project-card">
               <div class="project-thumb thumb-citrus" aria-hidden="true">
                 <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
-                  <rect x="48" y="24" width="144" height="72" rx="14" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" />
-                  <rect x="64" y="42" width="22" height="36" rx="6" fill="#FF5A36" stroke="#18181B" stroke-width="2.5" />
-                  <rect x="94" y="36" width="22" height="42" rx="6" fill="#FFC93C" stroke="#18181B" stroke-width="2.5" />
-                  <rect x="124" y="46" width="22" height="32" rx="6" fill="#2EE5A8" stroke="#18181B" stroke-width="2.5" />
-                  <rect x="154" y="38" width="22" height="40" rx="6" fill="#B794F4" stroke="#18181B" stroke-width="2.5" />
+                  <rect x="52" y="22" width="136" height="76" rx="12" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" />
+                  <rect x="66" y="36" width="84" height="48" rx="6" fill="#18181B" />
+                  <circle cx="166" cy="48" r="6" fill="#FF5A36" stroke="#18181B" stroke-width="2" />
+                  <circle cx="166" cy="68" r="6" fill="#2EE5A8" stroke="#18181B" stroke-width="2" />
+                  <polygon points="100,49 124,60 100,71" fill="#FFC93C" />
+                  <line x1="96" y1="22" x2="82" y2="8" stroke="#18181B" stroke-width="3.5" stroke-linecap="round" />
+                  <line x1="144" y1="22" x2="158" y2="8" stroke="#18181B" stroke-width="3.5" stroke-linecap="round" />
                 </svg>
               </div>
               <div class="project-body">
-                <div class="tag-row">
-                  <span class="tag">Fun</span>
-                  <span class="tag">Audio</span>
-                </div>
-                <h3 class="project-title">Pocket Chiptune Synth</h3>
-                <p class="project-desc">
-                  A 4-key zero-dependency sound pad powered by the Web Audio API — no MP3 files, only plays when you tap.
-                </p>
+                <h3 class="project-title">Live TV</h3>
+                <p class="project-desc">Free IPTV with filters &amp; health checks.</p>
                 <div class="project-links">
-                  <a href="#synth-pad" class="text-link">Make some noise →</a>
+                  <a href="tv.html" class="text-link">Watch →</a>
                 </div>
               </div>
             </article>
 
-            <article class="card project-card" data-category="web">
+            <article class="card project-card">
+              <div class="project-thumb thumb-berry" aria-hidden="true">
+                <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
+                  <circle cx="120" cy="60" r="38" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" />
+                  <path d="M120 34v26l18 12" fill="none" stroke="#18181B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="104" y="10" width="32" height="10" rx="5" fill="#FFC93C" stroke="#18181B" stroke-width="2.5" />
+                  <circle cx="120" cy="60" r="5" fill="#FF5A36" stroke="#18181B" stroke-width="2" />
+                </svg>
+              </div>
+              <div class="project-body">
+                <h3 class="project-title">Focus Room</h3>
+                <p class="project-desc">Pomodoro, ambient audio &amp; tasks.</p>
+                <div class="project-links">
+                  <a href="focus.html" class="text-link">Focus →</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card">
+              <div class="project-thumb thumb-mint" aria-hidden="true">
+                <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
+                  <line x1="60" y1="62" x2="180" y2="54" stroke="#18181B" stroke-width="5" stroke-linecap="round" />
+                  <polygon points="120,62 106,96 134,96" fill="#18181B" />
+                  <rect x="52" y="34" width="46" height="24" rx="6" fill="#FFC93C" stroke="#18181B" stroke-width="2.5" />
+                  <rect x="142" y="26" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#18181B" stroke-width="2.5" />
+                  <text x="75" y="51" text-anchor="middle" font-size="11" font-weight="800" fill="#18181B">Dr</text>
+                  <text x="165" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#18181B">Cr</text>
+                </svg>
+              </div>
+              <div class="project-body">
+                <h3 class="project-title">ACCA Lab</h3>
+                <p class="project-desc">Audit quiz, Balance Sheet, Excel &amp; 10-Key.</p>
+                <div class="project-links">
+                  <a href="acca.html" class="text-link">Open →</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card">
+              <div class="project-thumb thumb-citrus" aria-hidden="true">
+                <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
+                  <rect x="44" y="20" width="152" height="80" rx="12" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" />
+                  <rect x="64" y="38" width="20" height="20" rx="4" fill="#FF5A36" stroke="#18181B" stroke-width="2" />
+                  <rect x="92" y="38" width="20" height="20" rx="4" fill="#FFC93C" stroke="#18181B" stroke-width="2" />
+                  <rect x="120" y="38" width="20" height="20" rx="4" fill="#2EE5A8" stroke="#18181B" stroke-width="2" />
+                  <rect x="148" y="38" width="20" height="20" rx="4" fill="#B794F4" stroke="#18181B" stroke-width="2" />
+                  <rect x="64" y="68" width="104" height="14" rx="7" fill="#18181B" />
+                </svg>
+              </div>
+              <div class="project-body">
+                <h3 class="project-title">Arcade</h3>
+                <p class="project-desc">Tic-Tac-Toe, Sparkle Catch &amp; synth.</p>
+                <div class="project-links">
+                  <a href="#playground" class="text-link">Play ↓</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="card project-card">
               <div class="project-thumb thumb-berry" aria-hidden="true">
                 <svg viewBox="0 0 240 120" width="240" height="120" focusable="false">
                   <rect x="46" y="28" width="148" height="64" rx="14" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5" />
@@ -427,154 +298,30 @@
                 </svg>
               </div>
               <div class="project-body">
-                <div class="tag-row">
-                  <span class="tag">Web</span>
-                  <span class="tag">GitHub</span>
-                </div>
-                <h3 class="project-title">More on GitHub</h3>
-                <p class="project-desc">
-                  Explore my latest repositories, code sketches, and open-source experiments directly on my GitHub profile.
-                </p>
+                <h3 class="project-title">GitHub</h3>
+                <p class="project-desc">Source code &amp; experiments.</p>
                 <div class="project-links">
                   <a href="https://github.com/sarangrahan?tab=repositories" class="text-link" target="_blank" rel="noopener noreferrer">
-                    Browse repos ↗
+                    Repos ↗
                   </a>
                 </div>
               </div>
             </article>
           </div>
-
-
         </div>
       </section>
 
-      <!-- FUN CORNER / PLAYGROUND -->
+      <!-- MINI ARCADE -->
       <section class="section" id="playground" aria-labelledby="play-title">
         <div class="container">
           <div class="section-head">
-            <div>
-              <p class="eyebrow">Fun Corner</p>
-              <h2 id="play-title" class="section-title">A tiny playground (zero lag!)</h2>
-            </div>
-            <p class="section-note">
-              Built with plain HTML buttons &amp; CSS — keyboard-friendly on every OS.
-            </p>
+            <h2 id="play-title" class="section-title">Arcade</h2>
           </div>
 
-          <div class="play-grid">
-            <!-- 8x8 Pixel Sticker Pad -->
-            <div class="card play-card">
-              <div class="play-head">
-                <h3 class="card-title">8×8 Pixel Sticker Pad</h3>
-                <p class="card-sub">Click or press Enter/Space on any square to paint.</p>
-              </div>
-
-              <div class="brush-bar" role="group" aria-label="Choose pixel color">
-                <button type="button" class="brush-btn" data-color="0" aria-pressed="false" aria-label="Eraser (blank)">
-                  <span class="brush-swatch swatch-blank" aria-hidden="true"></span>
-                  Erase
-                </button>
-                <button type="button" class="brush-btn" data-color="1" aria-pressed="true" aria-label="Coral orange">
-                  <span class="brush-swatch" style="background: #ff5a36" aria-hidden="true"></span>
-                  Coral
-                </button>
-                <button type="button" class="brush-btn" data-color="2" aria-pressed="false" aria-label="Sunny yellow">
-                  <span class="brush-swatch" style="background: #ffc93c" aria-hidden="true"></span>
-                  Gold
-                </button>
-                <button type="button" class="brush-btn" data-color="3" aria-pressed="false" aria-label="Mint green">
-                  <span class="brush-swatch" style="background: #2ee5a8" aria-hidden="true"></span>
-                  Mint
-                </button>
-                <button type="button" class="brush-btn" data-color="4" aria-pressed="false" aria-label="Ink dark">
-                  <span class="brush-swatch" style="background: #18181b" aria-hidden="true"></span>
-                  Ink
-                </button>
-              </div>
-
-              <div
-                class="pixel-grid"
-                id="pixel-grid"
-                role="group"
-                aria-label="8 by 8 pixel drawing grid"
-              ></div>
-
-              <div class="play-actions">
-                <button type="button" class="btn btn-small btn-secondary" data-preset="smile">Smile</button>
-                <button type="button" class="btn btn-small btn-secondary" data-preset="heart">Heart</button>
-                <button type="button" class="btn btn-small btn-secondary" data-preset="cat">Cat</button>
-                <button type="button" class="btn btn-small btn-secondary" data-preset="rocket">Rocket</button>
-                <button type="button" class="btn btn-small btn-secondary" id="pixel-clear">Clear</button>
-                <button type="button" class="btn btn-small btn-primary" id="pixel-copy">Copy emoji art</button>
-              </div>
-              <p class="live-msg" id="pixel-msg" aria-live="polite"></p>
-            </div>
-
-            <!-- Right column: Idea Generator + Sticker Reactions -->
-            <div class="play-stack">
-              <div class="card play-card" id="idea-generator">
-                <div class="play-head">
-                  <h3 class="card-title">Weekend Idea Spinner</h3>
-                  <p class="card-sub">Need inspiration for a fun side project?</p>
-                </div>
-
-                <div class="idea-box" id="idea-output" aria-live="polite">
-                  A cozy browser-based habit tracker that works completely offline.
-                </div>
-
-                <div class="play-actions">
-                  <button type="button" class="btn btn-small btn-primary" id="idea-spin">
-                    Spin idea
-                    <span aria-hidden="true">↻</span>
-                  </button>
-                  <button type="button" class="btn btn-small btn-secondary" id="idea-copy">
-                    Copy
-                  </button>
-                </div>
-                <p class="live-msg" id="idea-msg" aria-live="polite"></p>
-              </div>
-
-              <div class="card play-card">
-                <div class="play-head">
-                  <h3 class="card-title">Drop a Sticker</h3>
-                  <p class="card-sub">Tap a reaction (saved locally in your browser).</p>
-                </div>
-
-                <div class="reaction-row" role="group" aria-label="Sticker reactions">
-                  <button type="button" class="reaction-btn" data-react="ship">
-                    <span aria-hidden="true">🚀</span>
-                    <span>Ship it</span>
-                    <strong class="react-count" id="count-ship">0</strong>
-                  </button>
-                  <button type="button" class="reaction-btn" data-react="cool">
-                    <span aria-hidden="true">✨</span>
-                    <span>Neat</span>
-                    <strong class="react-count" id="count-cool">0</strong>
-                  </button>
-                  <button type="button" class="reaction-btn" data-react="chai">
-                    <span aria-hidden="true">☕</span>
-                    <span>Chai</span>
-                    <strong class="react-count" id="count-chai">0</strong>
-                  </button>
-                  <button type="button" class="reaction-btn" data-react="gg">
-                    <span aria-hidden="true">🎮</span>
-                    <span>GG</span>
-                    <strong class="react-count" id="count-gg">0</strong>
-                  </button>
-                </div>
-                <p class="live-msg" id="react-msg" aria-live="polite"></p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Extra Mini-Games & Synth Row -->
           <div class="play-grid-3">
             <!-- Tic-Tac-Toe vs Bot -->
             <div class="card play-card" id="ttt-game">
-              <div class="play-head">
-                <h3 class="card-title">Tic-Tac-Toe vs Bot</h3>
-                <p class="card-sub">You play X. Can you beat Smart mode?</p>
-              </div>
+              <h3 class="card-title">Tic-Tac-Toe</h3>
 
               <div class="mini-stats" aria-label="Tic-Tac-Toe scores">
                 <span class="stat-pill">You <strong id="ttt-wins">0</strong></span>
@@ -583,8 +330,8 @@
               </div>
 
               <div class="brush-bar" role="group" aria-label="Bot difficulty">
-                <button type="button" class="brush-btn ttt-mode-btn" data-ttt-mode="chill" aria-pressed="true">Chill bot</button>
-                <button type="button" class="brush-btn ttt-mode-btn" data-ttt-mode="smart" aria-pressed="false">Smart bot</button>
+                <button type="button" class="brush-btn ttt-mode-btn" data-ttt-mode="chill" aria-pressed="true">Chill</button>
+                <button type="button" class="brush-btn ttt-mode-btn" data-ttt-mode="smart" aria-pressed="false">Smart</button>
               </div>
 
               <div class="ttt-grid" id="ttt-grid" role="group" aria-label="Tic-Tac-Toe 3 by 3 board"></div>
@@ -597,10 +344,7 @@
 
             <!-- 15s Sparkle Catch -->
             <div class="card play-card" id="sparkle-game">
-              <div class="play-head">
-                <h3 class="card-title">15s Sparkle Catch</h3>
-                <p class="card-sub">Tap or hit Enter/Space on the glowing star!</p>
-              </div>
+              <h3 class="card-title">Sparkle Catch</h3>
 
               <div class="mini-stats" aria-label="Sparkle Catch stats">
                 <span class="stat-pill">Score <strong id="sp-score">0</strong></span>
@@ -614,15 +358,12 @@
                 <button type="button" class="btn btn-small btn-primary" id="sp-start">Start 15s</button>
                 <button type="button" class="btn btn-small btn-secondary" id="sp-stop" disabled>Stop</button>
               </div>
-              <p class="live-msg" id="sp-msg" aria-live="polite">Ready when you are!</p>
+              <p class="live-msg" id="sp-msg" aria-live="polite">Ready.</p>
             </div>
 
             <!-- Pocket Synth Pad -->
             <div class="card play-card" id="synth-pad">
-              <div class="play-head">
-                <h3 class="card-title">Pocket Chiptune Pad</h3>
-                <p class="card-sub">Synthesized live — zero audio files downloaded.</p>
-              </div>
+              <h3 class="card-title">Pocket Synth</h3>
 
               <div class="synth-grid" role="group" aria-label="Chiptune sound pads">
                 <button type="button" class="synth-pad pad-citrus" data-note="261.63" data-wave="triangle" data-label="Boop">
@@ -645,113 +386,26 @@
 
               <div class="play-actions">
                 <button type="button" class="btn btn-small btn-primary" id="synth-tune">
-                  Play mini-tune
-                  <span aria-hidden="true">▶</span>
+                  Play tune <span aria-hidden="true">▶</span>
                 </button>
                 <button type="button" class="btn btn-small btn-secondary" id="synth-mute" aria-pressed="false">
                   Sound: On
                 </button>
               </div>
-              <p class="live-msg" id="synth-msg" aria-live="polite">Tap any pad to play a note.</p>
+              <p class="live-msg" id="synth-msg" aria-live="polite">Tap a pad.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- ABOUT -->
-      <section class="section" id="about" aria-labelledby="about-title">
-        <div class="container about-grid">
-          <div class="card about-card">
-            <p class="eyebrow">About</p>
-            <h2 id="about-title" class="section-title">Small code, big personality</h2>
-            <p>
-              I think the best corners of the internet feel lively and human
-              without melting your laptop fan. I enjoy tinkering with playful
-              interfaces, clean layouts, and tiny tools that just work wherever
-              you open them.
-            </p>
-            <ul class="pill-list" aria-label="Core interests and tools">
-              <li>HTML5</li>
-              <li>Modern CSS</li>
-              <li>Vanilla JavaScript</li>
-              <li>Accessibility (a11y)</li>
-              <li>Cross-OS UX</li>
-              <li>GitHub Pages</li>
-              <li>Creative Coding</li>
-            </ul>
-          </div>
-
-          <div class="principles-grid">
-            <div class="card mini-card">
-              <span class="mini-icon" aria-hidden="true">⚡</span>
-              <h3>Low Usage</h3>
-              <p>Zero heavy bundles, no infinite canvas loops, super fast even on older hardware.</p>
-            </div>
-            <div class="card mini-card">
-              <span class="mini-icon" aria-hidden="true">🌍</span>
-              <h3>Every OS Welcome</h3>
-              <p>Native system fonts and clean layouts tested for desktop, tablet, and mobile.</p>
-            </div>
-            <div class="card mini-card">
-              <span class="mini-icon" aria-hidden="true">♿</span>
-              <h3>Accessible First</h3>
-              <p>Skip links, keyboard shortcuts, clear focus outlines, high contrast, and reduced motion.</p>
-            </div>
-            <div class="card mini-card">
-              <span class="mini-icon" aria-hidden="true">🎨</span>
-              <h3>Playful Details</h3>
-              <p>Tactile stickers, live color moods, and mini toys that make browsing fun.</p>
-            </div>
-          </div>
-
-
-        </div>
-      </section>
-
-      <!-- CONTACT -->
-      <section class="section" id="contact" aria-labelledby="contact-title">
-        <div class="container">
-          <div class="card cta-card">
-            <p class="eyebrow">Say Hi</p>
-            <h2 id="contact-title" class="cta-title">
-              Got a fun idea or want to team up?
-            </h2>
-            <p class="cta-desc">
-              Always happy to chat about creative web projects, open-source
-              experiments, or cool minimalist tools.
-            </p>
-            <div class="hero-cta cta-buttons">
-              <a
-                class="btn btn-primary"
-                href="https://github.com/sarangrahan"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Visit GitHub
-                <span aria-hidden="true">↗</span>
-              </a>
-              <button
-                class="btn btn-secondary"
-                type="button"
-                id="copy-handle"
-              >
-                Copy @sarangrahan
-              </button>
-            </div>
-            <p class="live-msg" id="contact-msg" aria-live="polite"></p>
-          </div>
-
-
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <p>
-          © <span id="year">2026</span> sarangrahan — Built with plain HTML, CSS &amp; JS. Light on your CPU, kind to your battery.
-        </p>
-        <a class="text-link" href="#top">Back to top ↑</a>
+        <p>© <span id="year">2026</span> sarangrahan</p>
+        <div class="play-actions">
+          <a class="text-link" href="https://github.com/sarangrahan" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a class="text-link" href="#top">Top ↑</a>
+        </div>
       </div>
     </footer>
 

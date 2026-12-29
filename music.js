@@ -8,6 +8,8 @@
 
   const root = document.documentElement;
   const DEFAULT_APIS = ["https://saavn.sumit.co", "https://saavn.dev"];
+  // Only endpoints that actually implement /api/modules (saavn.sumit.co returns route not found).
+  const MODULES_APIS = ["https://saavn-home.8man.in"];
 
   /* ------------------------------------------------------------------------
      Safe storage & string helpers (zero innerHTML with untrusted API data)
@@ -47,13 +49,22 @@
     return m + ":" + (r < 10 ? "0" : "") + r;
   }
 
+  function toHttps(url) {
+    if (!url || typeof url !== "string") return "";
+    return url.trim().replace(/^http:\/\//i, "https://");
+  }
+
   function pickMediaUrl(list, preferredQuality) {
+    if (typeof list === "string") return toHttps(list);
     if (!Array.isArray(list) || list.length === 0) return "";
     const entries = list
-      .map((item) => ({
-        quality: String(item.quality || ""),
-        url: item.url || item.link || "",
-      }))
+      .map((item) => {
+        if (typeof item === "string") return { quality: "", url: toHttps(item) };
+        return {
+          quality: String((item && item.quality) || ""),
+          url: toHttps((item && (item.url || item.link)) || ""),
+        };
+      })
       .filter((item) => item.url);
     if (!entries.length) return "";
     if (preferredQuality) {
@@ -65,6 +76,9 @@
 
   function normalizeSong(raw) {
     if (!raw || !raw.id) return null;
+    // Skip non-song items (e.g. album/playlist/artist cards from /api/modules)
+    if (raw.type && String(raw.type).toLowerCase() !== "song") return null;
+
     const primaryArtists = Array.isArray(raw.artists && raw.artists.primary)
       ? raw.artists.primary.map((a) => decodeEntities(a.name)).filter(Boolean)
       : typeof raw.primaryArtists === "string"
@@ -76,12 +90,15 @@
         ? decodeEntities(raw.album.name)
         : decodeEntities(raw.album)) || "";
 
-    const image = pickMediaUrl(raw.image, "500x500") || pickMediaUrl(raw.image, "150x150");
+    const image =
+      pickMediaUrl(raw.image, "500x500") ||
+      pickMediaUrl(raw.image, "150x150") ||
+      pickMediaUrl(raw.artwork, "");
     const urls = {};
     if (Array.isArray(raw.downloadUrl)) {
       raw.downloadUrl.forEach((d) => {
-        const q = String(d.quality || "");
-        const u = d.url || d.link || "";
+        const q = String((d && d.quality) || "");
+        const u = toHttps((d && (d.url || d.link)) || "");
         if (!u) return;
         if (q.includes("320")) urls["320"] = u;
         else if (q.includes("160")) urls["160"] = u;
@@ -121,8 +138,8 @@
     return custom ? [custom, ...DEFAULT_APIS] : [...DEFAULT_APIS];
   }
 
-  async function apiFetch(path) {
-    const bases = getApiBases();
+  async function apiFetch(path, customBases) {
+    const bases = Array.isArray(customBases) ? customBases : getApiBases();
     let lastError = null;
     for (const base of bases) {
       try {
@@ -134,6 +151,10 @@
           continue;
         }
         const json = await res.json();
+        if (json && json.success === false) {
+          lastError = new Error(json.message || "API returned success: false");
+          continue;
+        }
         if (json && json.data !== undefined) {
           return json.data;
         }
@@ -158,94 +179,123 @@
   async function fetchDiscoverByLanguage(languages, moodQuery) {
     const langs = Array.isArray(languages) && languages.length ? languages : ["english"];
 
-    // When browsing "Trending Now", try Hayasaka's /api/modules?language=... first.
-    if (moodQuery === "__trending__") {
-      try {
-        const mod = await apiFetch(
-          "/api/modules?language=" + encodeURIComponent(langs.join(","))
-        );
-        const candidates = [];
-        if (mod && typeof mod === "object") {
-          const trendingSongs =
-            (mod.trending && Array.isArray(mod.trending.songs) && mod.trending.songs) ||
-            [];
-          const charts = Array.isArray(mod.charts) ? mod.charts : [];
-          candidates.push(...trendingSongs);
-          charts.forEach((c) => {
-            if (c && Array.isArray(c.songs)) candidates.push(...c.songs);
-          });
-          if (Array.isArray(mod.albums)) {
-            mod.albums.forEach((a) => {
-              if (a && a.type === "song") candidates.push(a);
-            });
-          }
-        }
-        const normalized = candidates
-          .filter((item) => item && item.id)
-          .map(normalizeSong)
-          .filter(Boolean);
-        // Deduplicate by id
-        const seen = new Set();
-        const unique = normalized.filter((s) => {
-          if (seen.has(s.id)) return false;
-          seen.add(s.id);
-          return true;
-        });
-        if (unique.length >= 4) {
-          return unique.slice(0, 24);
-        }
-      } catch {
-        /* Fallback to language-aware search below. */
-      }
-
-      // Fallback: search each selected language and interleave results.
-      const batches = await Promise.all(
-        langs.slice(0, 4).map((l) =>
-          searchSongs("trending " + l + " songs").catch(() => [])
-        )
-      );
+    // Helper: merge interleaved batches, deduped by id, keeping playable songs only.
+    function mergePlayable(batches, limit) {
       const merged = [];
       const seen = new Set();
       const maxLen = Math.max(0, ...batches.map((b) => b.length));
-      for (let i = 0; i < maxLen && merged.length < 24; i += 1) {
+      for (let i = 0; i < maxLen && merged.length < limit; i += 1) {
         batches.forEach((b) => {
           const song = b[i];
-          if (song && !seen.has(song.id) && merged.length < 24) {
+          if (
+            song &&
+            !seen.has(song.id) &&
+            Object.keys(song.urls || {}).length > 0 &&
+            merged.length < limit
+          ) {
             seen.add(song.id);
             merged.push(song);
           }
         });
       }
-      if (merged.length) return merged;
+      return merged;
+    }
+
+    // Trending Now: mirror Hayasaka's /api/modules?language=... response shape:
+    //   1. data.trending.songs  -> already have downloadUrl[] & duration
+    //   2. data.albums (type === "song") -> brand-new singles (hydrate URLs)
+    //   3. Top up with /api/search/songs so Trending is always full & playable!
+    if (moodQuery === "__trending__") {
+      const seen = new Set();
+      const collected = [];
+      const customBase = safeGet("sr-saavn-api", "").trim().replace(/\/+$/, "");
+      const moduleBases = customBase ? [customBase, ...MODULES_APIS] : MODULES_APIS;
+
+      try {
+        const mod = await apiFetch(
+          "/api/modules?language=" + encodeURIComponent(langs.join(",")),
+          moduleBases
+        );
+        if (mod && typeof mod === "object") {
+          // 1) Ready-to-play trending songs (already have downloadUrl[])
+          const trendingSongs =
+            (mod.trending && Array.isArray(mod.trending.songs) && mod.trending.songs) || [];
+          trendingSongs.forEach((raw) => {
+            const song = normalizeSong(raw);
+            if (song && !seen.has(song.id) && Object.keys(song.urls || {}).length > 0) {
+              seen.add(song.id);
+              collected.push(song);
+            }
+          });
+
+          // 2) New-release singles inside mod.albums (strictly type === "song")
+          const singleReleases = Array.isArray(mod.albums)
+            ? mod.albums
+                .filter((a) => a && String(a.type || "").toLowerCase() === "song" && a.id)
+                .map(normalizeSong)
+                .filter((s) => s && !seen.has(s.id))
+                .slice(0, 10)
+            : [];
+
+          if (singleReleases.length) {
+            const hydrated = await Promise.all(
+              singleReleases.map((s) => ensureSongUrls(s).catch(() => s))
+            );
+            hydrated.forEach((song) => {
+              if (song && !seen.has(song.id) && Object.keys(song.urls || {}).length > 0) {
+                seen.add(song.id);
+                collected.push(song);
+              }
+            });
+          }
+        }
+      } catch {
+        /* CORS/network fallback to search below. */
+      }
+
+      // 3) Top up (or fully populate) via /api/search/songs so Trending always has plenty of playable tracks
+      if (collected.length < 12) {
+        const batches = await Promise.all(
+          langs.slice(0, 4).map((l) =>
+            searchSongs("latest " + l + " trending songs").catch(() => [])
+          )
+        );
+        mergePlayable(batches, 24).forEach((song) => {
+          if (!seen.has(song.id) && collected.length < 24) {
+            seen.add(song.id);
+            collected.push(song);
+          }
+        });
+      }
+
+      if (collected.length) return collected.slice(0, 24);
+
+      const fallbackBatches = await Promise.all(
+        langs.slice(0, 4).map((l) => searchSongs(l + " top songs").catch(() => []))
+      );
+      const fallbackMerged = mergePlayable(fallbackBatches, 24);
+      if (fallbackMerged.length) return fallbackMerged;
       throw new Error("Could not load trending tracks");
     }
 
-    // For a mood or custom topic, combine selected language(s) with the topic.
+    // For a custom topic/artist, search directly.
     const isCustomOrArtist = moodQuery.startsWith("__custom__:");
     const baseQuery = isCustomOrArtist
       ? moodQuery.slice("__custom__:".length).trim()
       : moodQuery;
     if (isCustomOrArtist) {
-      return searchSongs(baseQuery);
+      const found = await searchSongs(baseQuery);
+      return found.filter((s) => Object.keys(s.urls || {}).length > 0);
     }
 
+    // For mood topics, combine selected language(s) with the mood.
     const batches = await Promise.all(
       langs.slice(0, 3).map((l) => searchSongs(l + " " + baseQuery).catch(() => []))
     );
-    const merged = [];
-    const seen = new Set();
-    const maxLen = Math.max(0, ...batches.map((b) => b.length));
-    for (let i = 0; i < maxLen && merged.length < 24; i += 1) {
-      batches.forEach((b) => {
-        const song = b[i];
-        if (song && !seen.has(song.id) && merged.length < 24) {
-          seen.add(song.id);
-          merged.push(song);
-        }
-      });
-    }
+    const merged = mergePlayable(batches, 24);
     if (merged.length) return merged;
-    return searchSongs(baseQuery);
+    const rawFallback = await searchSongs(baseQuery);
+    return rawFallback.filter((s) => Object.keys(s.urls || {}).length > 0);
   }
 
   async function fetchSuggestions(songId) {
@@ -860,6 +910,7 @@
         if (state.queue[state.queueIndex]) {
           state.queue[state.queueIndex] = hydrated;
         }
+        updateNowPlayingUI(hydrated);
       }
       const streamUrl = getStreamUrl(hydrated, state.quality);
       if (!streamUrl) {
@@ -912,6 +963,7 @@
     }
     if (npArt && npArtFallback) {
       if (song.image) {
+        npArt.referrerPolicy = "no-referrer";
         npArt.src = song.image;
         npArt.hidden = false;
         npArtFallback.hidden = true;
@@ -1200,6 +1252,7 @@
       artBtn.setAttribute("aria-label", "Play " + song.title);
       if (song.image) {
         const img = document.createElement("img");
+        img.referrerPolicy = "no-referrer";
         img.src = song.image;
         img.alt = "";
         img.loading = "lazy";

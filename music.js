@@ -168,6 +168,95 @@
     throw lastError || new Error("All API endpoints unreachable");
   }
 
+  function normalizeShelfItem(raw, kind) {
+    if (!raw || !raw.id) return null;
+    const title = decodeEntities(raw.title || raw.name || "");
+    if (!title) return null;
+    const image =
+      pickMediaUrl(raw.image, "150x150") ||
+      pickMediaUrl(raw.image, "500x500") ||
+      pickMediaUrl(raw.image, "");
+    const artistNames =
+      raw.artists && Array.isArray(raw.artists.all)
+        ? raw.artists.all.map((a) => decodeEntities(a && a.name)).filter(Boolean)
+        : [];
+    const uniqueArtists = Array.from(new Set(artistNames));
+    const sub =
+      kind === "album"
+        ? uniqueArtists.slice(0, 2).join(", ") || "Album"
+        : decodeEntities(raw.subtitle || raw.firstname || "Playlist");
+    const count = Number(raw.songCount) || 0;
+    return {
+      id: String(raw.id),
+      kind,
+      title,
+      sub,
+      image,
+      songCount: count > 0 ? count : 0,
+    };
+  }
+
+  function interleaveUnique(batches, limit) {
+    const out = [];
+    const seen = new Set();
+    const maxLen = Math.max(0, ...batches.map((b) => b.length));
+    for (let i = 0; i < maxLen && out.length < limit; i += 1) {
+      batches.forEach((b) => {
+        const item = b[i];
+        const key = item && (item.id || item.title);
+        if (item && key && !seen.has(key) && out.length < limit) {
+          seen.add(key);
+          out.push(item);
+        }
+      });
+    }
+    return out;
+  }
+
+  async function fetchModulesForLang(lang) {
+    const customBase = safeGet("sr-saavn-api", "").trim().replace(/\/+$/, "");
+    const cacheKey = (customBase || "proxy") + ":" + lang;
+    if (state.modulesCache[cacheKey]) return state.modulesCache[cacheKey];
+
+    const targetPath = "/api/modules?language=" + encodeURIComponent(lang);
+    const candidates = [];
+    if (customBase) candidates.push(customBase + targetPath);
+    candidates.push(MODULES_PROXY_PREFIX + encodeURIComponent(MODULES_ORIGIN + targetPath));
+
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, { headers: { Accept: "application/json" } });
+        if (!res.ok) continue;
+        const json = await res.json();
+        if (json && json.success === false) continue;
+        const data = json && json.data !== undefined ? json.data : json;
+        if (data && typeof data === "object") {
+          state.modulesCache[cacheKey] = data;
+          return data;
+        }
+      } catch {
+        /* Try next candidate or fall back to search. */
+      }
+    }
+    return null;
+  }
+
+  async function fetchPlaylistSongs(id) {
+    const data = await apiFetch("/api/playlists?id=" + encodeURIComponent(id) + "&limit=40");
+    const list =
+      (data && Array.isArray(data.songs) && data.songs) ||
+      (Array.isArray(data) ? data : []);
+    return list.map(normalizeSong).filter((s) => s && Object.keys(s.urls || {}).length > 0);
+  }
+
+  async function fetchAlbumSongs(id) {
+    const data = await apiFetch("/api/albums?id=" + encodeURIComponent(id));
+    const list =
+      (data && Array.isArray(data.songs) && data.songs) ||
+      (Array.isArray(data) ? data : []);
+    return list.map(normalizeSong).filter((s) => s && Object.keys(s.urls || {}).length > 0);
+  }
+
   async function searchSongs(query) {
     const data = await apiFetch(
       "/api/search/songs?query=" + encodeURIComponent(query) + "&limit=20"
@@ -208,30 +297,10 @@
     //   2. data.albums (type === "song") -> brand-new singles (hydrate URLs)
     //   3. Top up with /api/search/songs so Trending is always full & playable!
     if (moodQuery === "__trending__") {
+      state.homeShelves = null;
       const seen = new Set();
       const collected = [];
       const customBase = safeGet("sr-saavn-api", "").trim().replace(/\/+$/, "");
-
-      async function fetchModulesForLang(lang) {
-        const targetPath = "/api/modules?language=" + encodeURIComponent(lang);
-        const candidates = [];
-        if (customBase) candidates.push(customBase + targetPath);
-        candidates.push(MODULES_PROXY_PREFIX + encodeURIComponent(MODULES_ORIGIN + targetPath));
-
-        for (const url of candidates) {
-          try {
-            const res = await fetch(url, { headers: { Accept: "application/json" } });
-            if (!res.ok) continue;
-            const json = await res.json();
-            if (json && json.success === false) continue;
-            const data = json && json.data !== undefined ? json.data : json;
-            if (data && typeof data === "object") return data;
-          } catch {
-            /* Try next candidate or fall back to search. */
-          }
-        }
-        return null;
-      }
 
       const modResults = await Promise.all(
         langs.slice(0, 4).map((l) => fetchModulesForLang(l))
@@ -239,6 +308,55 @@
       const validMods = modResults.filter(Boolean);
 
       if (validMods.length) {
+        // Save rich home shelves (Charts, Playlists, Trending Albums, New Releases, Moods)
+        state.homeShelves = {
+          charts: interleaveUnique(
+            validMods.map((mod) =>
+              (Array.isArray(mod.charts) ? mod.charts : [])
+                .map((c) => normalizeShelfItem(c, "playlist"))
+                .filter(Boolean)
+            ),
+            16
+          ),
+          playlists: interleaveUnique(
+            validMods.map((mod) =>
+              (Array.isArray(mod.playlists) ? mod.playlists : [])
+                .map((p) => normalizeShelfItem(p, "playlist"))
+                .filter(Boolean)
+            ),
+            18
+          ),
+          trendingAlbums: interleaveUnique(
+            validMods.map((mod) =>
+              (mod.trending && Array.isArray(mod.trending.albums) ? mod.trending.albums : [])
+                .filter((a) => a && (!a.type || String(a.type).toLowerCase() === "album"))
+                .map((a) => normalizeShelfItem(a, "album"))
+                .filter(Boolean)
+            ),
+            16
+          ),
+          newAlbums: interleaveUnique(
+            validMods.map((mod) =>
+              (Array.isArray(mod.albums) ? mod.albums : [])
+                .filter((a) => a && String(a.type || "").toLowerCase() === "album")
+                .map((a) => normalizeShelfItem(a, "album"))
+                .filter(Boolean)
+            ),
+            16
+          ),
+          moods: interleaveUnique(
+            validMods.map((mod) =>
+              (Array.isArray(mod.discover) ? mod.discover : [])
+                .filter((d) => d && d.title && d.subType !== "music_plus")
+                .map((d) => ({
+                  id: String(d.id || d.title),
+                  title: decodeEntities(d.title),
+                }))
+            ),
+            18
+          ),
+        };
+
         // 1) Ready-to-play trending songs (already have downloadUrl[]), interleaved across languages
         const trendingBatches = validMods.map((mod) =>
           (mod.trending && Array.isArray(mod.trending.songs) ? mod.trending.songs : [])
@@ -446,6 +564,9 @@
     customTopics: loadJson("sr-music-custom-topics", []),
     discoverQuery: "__trending__",
     discoverTitle: "Trending Now",
+    homeShelves: null,
+    modulesCache: {},
+    viewingCollection: null,
     results: [],
     currentList: [],
     queue: [],
@@ -500,6 +621,8 @@
   const listTitle = document.getElementById("list-title");
   const listStatus = document.getElementById("list-status");
   const trackListEl = document.getElementById("track-list");
+  const homeShelvesEl = document.getElementById("home-shelves");
+  const collectionBackBtn = document.getElementById("collection-back-btn");
   const playAllBtn = document.getElementById("play-all-btn");
   const viewBtns = Array.from(document.querySelectorAll("[data-view]"));
   const favCountEl = document.getElementById("fav-count");
@@ -618,6 +741,7 @@
         return;
       }
       safeSet("sr-saavn-api", val);
+      state.modulesCache = {};
       apiMsg.textContent = val
         ? "Saved custom API URL! Reloading tracks…"
         : "Using default public API endpoints.";
@@ -629,6 +753,7 @@
     apiReset.addEventListener("click", () => {
       apiInput.value = "";
       safeSet("sr-saavn-api", "");
+      state.modulesCache = {};
       apiMsg.textContent = "Reset to default API endpoints (saavn.sumit.co → saavn.dev).";
       loadDiscover(state.discoverQuery, state.discoverTitle);
     });
@@ -1455,15 +1580,177 @@
     });
   }
 
+  function buildShelfSection(heading, items, onPick) {
+    if (!Array.isArray(items) || !items.length) return null;
+    const sec = document.createElement("section");
+    sec.className = "shelf";
+    const headId = "shelf-" + heading.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    sec.setAttribute("aria-labelledby", headId);
+
+    const head = document.createElement("div");
+    head.className = "shelf-head";
+    const h = document.createElement("h2");
+    h.className = "shelf-title";
+    h.id = headId;
+    h.textContent = heading;
+    const cnt = document.createElement("span");
+    cnt.className = "shelf-count";
+    cnt.textContent = items.length + " items";
+    head.append(h, cnt);
+
+    const row = document.createElement("div");
+    row.className = "shelf-row";
+    row.setAttribute("role", "list");
+
+    items.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "shelf-card";
+      btn.setAttribute("role", "listitem");
+      btn.setAttribute(
+        "aria-label",
+        "Open " + item.kind + " " + item.title + (item.songCount ? ", " + item.songCount + " songs" : "")
+      );
+
+      const artWrap = document.createElement("span");
+      artWrap.className = "shelf-art-wrap";
+      if (item.image) {
+        const img = document.createElement("img");
+        img.className = "shelf-art";
+        img.src = item.image;
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        artWrap.appendChild(img);
+      }
+      if (item.songCount) {
+        const badge = document.createElement("span");
+        badge.className = "shelf-badge";
+        badge.textContent = item.songCount + "♪";
+        artWrap.appendChild(badge);
+      }
+
+      const name = document.createElement("span");
+      name.className = "shelf-name";
+      name.textContent = item.title;
+
+      const sub = document.createElement("span");
+      sub.className = "shelf-sub";
+      sub.textContent = item.sub;
+
+      btn.append(artWrap, name, sub);
+      btn.addEventListener("click", () => onPick(item));
+      row.appendChild(btn);
+    });
+
+    sec.append(head, row);
+    return sec;
+  }
+
+  function renderHomeShelves() {
+    if (!homeShelvesEl) return;
+    const show =
+      state.tab === "discover" &&
+      state.discoverQuery === "__trending__" &&
+      !state.viewingCollection &&
+      Boolean(state.homeShelves);
+    homeShelvesEl.textContent = "";
+    homeShelvesEl.hidden = !show;
+    if (!show) return;
+
+    const s = state.homeShelves;
+    const sections = [
+      buildShelfSection("Top Charts", s.charts, (item) => openCollection(item)),
+      buildShelfSection("Featured Playlists", s.playlists, (item) => openCollection(item)),
+      buildShelfSection("Trending Albums", s.trendingAlbums, (item) => openCollection(item)),
+      buildShelfSection("New Releases", s.newAlbums, (item) => openCollection(item)),
+    ].filter(Boolean);
+
+    sections.forEach((sec) => homeShelvesEl.appendChild(sec));
+
+    if (Array.isArray(s.moods) && s.moods.length) {
+      const mSec = document.createElement("section");
+      mSec.className = "shelf";
+      mSec.setAttribute("aria-labelledby", "shelf-mood-channels");
+      const mHead = document.createElement("div");
+      mHead.className = "shelf-head";
+      const mh = document.createElement("h2");
+      mh.className = "shelf-title";
+      mh.id = "shelf-mood-channels";
+      mh.textContent = "Moods & Genres";
+      mHead.appendChild(mh);
+
+      const strip = document.createElement("div");
+      strip.className = "mood-strip";
+      s.moods.forEach((m) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "mood-pill";
+        pill.textContent = m.title;
+        pill.addEventListener("click", () => {
+          loadDiscover(m.title.toLowerCase(), m.title);
+        });
+        strip.appendChild(pill);
+      });
+      mSec.append(mHead, strip);
+      homeShelvesEl.appendChild(mSec);
+    }
+
+    if (!homeShelvesEl.children.length) {
+      homeShelvesEl.hidden = true;
+    }
+  }
+
+  async function openCollection(item) {
+    state.viewingCollection = item;
+    state.tab = "discover";
+    renderActiveTab();
+    if (listTitle) listTitle.textContent = item.title;
+    if (listStatus) {
+      listStatus.textContent =
+        "Loading " + (item.kind === "album" ? "album" : "playlist") + " tracks…";
+    }
+    try {
+      const songs =
+        item.kind === "album"
+          ? await fetchAlbumSongs(item.id)
+          : await fetchPlaylistSongs(item.id);
+      if (!state.viewingCollection || state.viewingCollection.id !== item.id) return;
+      state.results = songs;
+      renderTracks(songs);
+      if (listStatus) {
+        listStatus.textContent = songs.length
+          ? songs.length + " tracks in " + item.title + "."
+          : "No playable tracks found in this " + item.kind + ".";
+      }
+      trackListEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch {
+      if (!state.viewingCollection || state.viewingCollection.id !== item.id) return;
+      state.results = [];
+      renderTracks([]);
+      if (listStatus) {
+        listStatus.textContent =
+          "Could not load this " + item.kind + ". Try another one or go back to Trending.";
+      }
+    }
+  }
+
   function renderActiveTab() {
     tabBtns.forEach((b) =>
       b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === state.tab))
     );
     if (discoverBar) discoverBar.hidden = state.tab !== "discover";
     if (playlistsBar) playlistsBar.hidden = state.tab !== "playlists";
+    if (collectionBackBtn) {
+      collectionBackBtn.hidden = !(state.tab === "discover" && state.viewingCollection);
+    }
 
     if (state.tab === "discover") {
-      if (listTitle) listTitle.textContent = state.discoverTitle;
+      if (listTitle) {
+        listTitle.textContent = state.viewingCollection
+          ? state.viewingCollection.title
+          : state.discoverTitle;
+      }
       renderTracks(state.results);
       if (listStatus) {
         listStatus.textContent = state.results.length
@@ -1514,6 +1801,7 @@
         if (listStatus) listStatus.textContent = "No playlists yet.";
       }
     }
+    renderHomeShelves();
   }
 
   /* ------------------------------------------------------------------------
@@ -1586,7 +1874,9 @@
      API loaders
      ------------------------------------------------------------------------ */
   async function loadDiscover(query, label) {
+    state.viewingCollection = null;
     state.discoverQuery = query;
+    if (query !== "__trending__") state.homeShelves = null;
     const isCustom = query.startsWith("__custom__:");
     const langTag = state.languages.map(prettyLang).join(", ");
     state.discoverTitle = isCustom
@@ -1599,10 +1889,11 @@
 
     try {
       state.results = await fetchDiscoverByLanguage(state.languages, query);
-      if (state.tab === "discover") renderActiveTab();
+      if (state.tab === "discover" && !state.viewingCollection) renderActiveTab();
     } catch {
       state.results = [];
       renderTracks([]);
+      renderHomeShelves();
       if (listStatus) {
         listStatus.textContent =
           "Could not reach the public Saavn API. Open Settings (⚙) to enter a custom/self-hosted API URL.";
@@ -1610,9 +1901,16 @@
     }
   }
 
+  if (collectionBackBtn) {
+    collectionBackBtn.addEventListener("click", () => {
+      loadDiscover("__trending__", "Trending Now");
+    });
+  }
+
   async function runSearch(query) {
     const clean = (query || "").trim();
     if (!clean) return;
+    state.viewingCollection = null;
     state.tab = "search";
     renderActiveTab();
     if (listTitle) listTitle.textContent = 'Results for "' + clean + '"';

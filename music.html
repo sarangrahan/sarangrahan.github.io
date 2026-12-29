@@ -285,6 +285,9 @@
           <div class="list-header">
             <h1 class="list-title" id="list-title">Trending Now</h1>
             <div class="list-header-actions">
+              <button type="button" class="btn btn-small btn-secondary" id="collection-back-btn" hidden>
+                ← Trending
+              </button>
               <div class="view-toggle" role="group" aria-label="Track view layout">
                 <button type="button" class="view-btn" data-view="grid" aria-pressed="true" title="Card grid view" aria-label="Card grid view">⊞</button>
                 <button type="button" class="view-btn" data-view="list" aria-pressed="false" title="Compact list view" aria-label="Compact list view">≡</button>
@@ -301,6 +304,9 @@
           </p>
 
           <ul class="track-list" id="track-list" aria-label="Tracks"></ul>
+
+          <!-- Rich Discover shelves populated from /api/modules (Charts, Playlists, Albums, Moods) -->
+          <div id="home-shelves" class="home-shelves" hidden aria-label="Explore more from Trending"></div>
         </section>
 
         <!-- Right Side Panel: Synced Lyrics & Queue -->
